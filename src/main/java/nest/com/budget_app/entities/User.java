@@ -1,6 +1,7 @@
-package nest.com.budget_app.models;
+package nest.com.budget_app.entities;
 
 import jakarta.persistence.*;
+import java.util.Currency;
 import java.util.UUID;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -34,4 +35,7 @@ public class User extends BaseEntity {
 
   @Column(nullable = false)
   private String lastName;
+
+  @Column(nullable = false)
+  private Currency currency;
 }

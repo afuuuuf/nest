@@ -10,7 +10,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-public abstract class BaseAuthRequest {
+public class BaseAuthRequest {
 
   @NotBlank
   @Email

@@ -1,4 +1,4 @@
-package nest.com.budget_app.models;
+package nest.com.budget_app.entities;
 
 import jakarta.persistence.*;
 import java.time.Instant;

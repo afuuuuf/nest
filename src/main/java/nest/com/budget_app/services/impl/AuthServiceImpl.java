@@ -5,13 +5,14 @@ import lombok.RequiredArgsConstructor;
 import nest.com.budget_app.controllers.dtos.responses.AuthResponse;
 import nest.com.budget_app.dtos.AuthDto;
 import nest.com.budget_app.dtos.TokenClaims;
+import nest.com.budget_app.entities.User;
 import nest.com.budget_app.enums.TokenType;
 import nest.com.budget_app.exceptions.UnauthorizedException;
 import nest.com.budget_app.exceptions.UnsupportedActionException;
-import nest.com.budget_app.models.User;
 import nest.com.budget_app.repositories.UserRepository;
 import nest.com.budget_app.services.AuthService;
 import nest.com.budget_app.services.JwtService;
+import nest.com.budget_app.utils.MoneyUtil;
 import nest.com.budget_app.utils.PasswordUtil;
 import org.springframework.stereotype.Service;
 
@@ -32,6 +33,10 @@ public class AuthServiceImpl implements AuthService {
     user.setUsername(authDto.getUsername());
     user.setFirstName(authDto.getFirstName());
     user.setLastName(authDto.getLastName());
+    user.setCurrency(
+        authDto.getCurrency() != null
+            ? MoneyUtil.getCurrency(String.valueOf(authDto.getCurrency()))
+            : MoneyUtil.DEFAULT_CURRENCY);
 
     User savedUser = userRepository.save(user);
     return issueTokens(String.valueOf(savedUser.getId()));

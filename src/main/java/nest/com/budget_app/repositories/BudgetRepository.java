@@ -4,8 +4,8 @@ import java.time.Month;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import nest.com.budget_app.entities.Budget;
 import nest.com.budget_app.enums.Category;
-import nest.com.budget_app.models.Budget;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface BudgetRepository extends JpaRepository<Budget, UUID> {
@@ -15,5 +15,6 @@ public interface BudgetRepository extends JpaRepository<Budget, UUID> {
   Optional<Budget> findByCategoryAndCreatedMonthAndUser_Id(
       Category category, Month createdMonth, UUID userId);
 
-  List<Budget> findByCreatedMonthAndUser_Id(Month month, UUID userId);
+  List<Budget> findByYearCreatedAndCreatedMonthAndUser_IdAndDeletedAtIsNull(
+      int year, Month month, UUID userId);
 }

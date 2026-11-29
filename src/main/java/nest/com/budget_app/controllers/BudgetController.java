@@ -6,11 +6,10 @@ import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import nest.com.budget_app.controllers.dtos.requests.BudgetCreateRequest;
 import nest.com.budget_app.controllers.dtos.requests.BudgetUpsertRequest;
-import nest.com.budget_app.controllers.dtos.responses.BaseBudgetResponse;
 import nest.com.budget_app.controllers.dtos.responses.BudgetUpsertResponse;
+import nest.com.budget_app.entities.User;
 import nest.com.budget_app.enums.Category;
 import nest.com.budget_app.mappers.BudgetMapper;
-import nest.com.budget_app.models.User;
 import nest.com.budget_app.services.BudgetService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -47,7 +46,7 @@ public class BudgetController {
   }
 
   @GetMapping
-  public BaseBudgetResponse getBudgetDetails(
+  public BudgetUpsertResponse getBudgetDetails(
       @AuthenticationPrincipal User user,
       @RequestParam Category category,
       @RequestParam Month month) {

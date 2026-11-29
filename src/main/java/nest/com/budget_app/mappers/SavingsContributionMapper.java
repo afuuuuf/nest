@@ -8,7 +8,7 @@ import nest.com.budget_app.controllers.dtos.responses.SavingsContributionRespons
 import nest.com.budget_app.controllers.dtos.responses.SavingsContributionResultResponse;
 import nest.com.budget_app.dtos.ContributionResult;
 import nest.com.budget_app.dtos.SavingsContributionDto;
-import nest.com.budget_app.models.SavingsContribution;
+import nest.com.budget_app.entities.SavingsContribution;
 import org.mapstruct.BeanMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;

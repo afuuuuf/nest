@@ -14,6 +14,7 @@ public record SavingsGoalResponse(
     double percentComplete,
     LocalDate targetDate,
     Long monthlyNeeded,
+    long addedThisMonth,
     Boolean onTrack,
     SavingGoalStatus status,
     String icon,

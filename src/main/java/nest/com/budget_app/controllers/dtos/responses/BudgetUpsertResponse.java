@@ -1,12 +1,7 @@
 package nest.com.budget_app.controllers.dtos.responses;
 
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import java.time.Month;
+import nest.com.budget_app.enums.Category;
 
-@Getter
-@Setter
-@NoArgsConstructor
-public class BudgetUpsertResponse extends BaseBudgetResponse {
-  private String id;
-}
+public record BudgetUpsertResponse(
+    String id, Category category, Long amount, Month createdMonth, int yearCreated) {}

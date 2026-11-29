@@ -5,12 +5,12 @@ import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import nest.com.budget_app.dtos.BudgetDto;
+import nest.com.budget_app.entities.Budget;
+import nest.com.budget_app.entities.User;
 import nest.com.budget_app.enums.Category;
 import nest.com.budget_app.exceptions.NotFoundException;
 import nest.com.budget_app.exceptions.UnsupportedActionException;
 import nest.com.budget_app.mappers.BudgetMapper;
-import nest.com.budget_app.models.Budget;
-import nest.com.budget_app.models.User;
 import nest.com.budget_app.repositories.BudgetRepository;
 import nest.com.budget_app.services.BudgetService;
 import nest.com.budget_app.utils.DateUtil;
@@ -64,9 +64,10 @@ public class BudgetServiceImpl implements BudgetService {
     return budgetMapper.toDto(budget);
   }
 
-  @Override
-  public List<BudgetDto> getBudgetListByMonth(Month month, UUID userId) {
-    return budgetMapper.toDtos(budgetRepository.findByCreatedMonthAndUser_Id(month, userId));
+  public List<BudgetDto> getBudgetListByYearAndMonth(int year, Month month, UUID userId) {
+    return budgetMapper.toDtos(
+        budgetRepository.findByYearCreatedAndCreatedMonthAndUser_IdAndDeletedAtIsNull(
+            year, month, userId));
   }
 
   private Budget getBudgetEntityByCategoryAndMonthAndUserId(

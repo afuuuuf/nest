@@ -1,6 +1,10 @@
 package nest.com.budget_app.controllers;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import java.time.Month;
+import java.time.YearMonth;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -10,17 +14,21 @@ import nest.com.budget_app.controllers.dtos.responses.SavingsContributionListRes
 import nest.com.budget_app.controllers.dtos.responses.SavingsContributionResultResponse;
 import nest.com.budget_app.controllers.dtos.responses.SavingsGoalListResponse;
 import nest.com.budget_app.controllers.dtos.responses.SavingsGoalResponse;
+import nest.com.budget_app.dtos.SavingsSummary;
+import nest.com.budget_app.entities.User;
 import nest.com.budget_app.mappers.SavingsContributionMapper;
 import nest.com.budget_app.mappers.SavingsGoalsMapper;
-import nest.com.budget_app.models.User;
 import nest.com.budget_app.services.SavingsService;
+import nest.com.budget_app.utils.DateUtil;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/savings")
 @RequiredArgsConstructor
+@Validated
 public class SavingController {
 
   private final SavingsService savingsService;
@@ -61,12 +69,15 @@ public class SavingController {
   }
 
   @GetMapping
-  public SavingsGoalListResponse listSavingsGoals(@AuthenticationPrincipal User user) {
-    return Optional.of(user)
-        .map(User::getId)
-        .map(savingsService::listSavingsGoals)
-        .map(savingsGoalsMapper::toListResp)
-        .orElseThrow();
+  public SavingsGoalListResponse listSavingsGoals(
+      @AuthenticationPrincipal User user,
+      @RequestParam(required = false) @Min(2000) @Max(2100) Integer year,
+      @RequestParam(required = false) Month month) {
+    YearMonth target =
+        (year != null && month != null)
+            ? YearMonth.of(year, month)
+            : DateUtil.getCurrentYearMonth();
+    return savingsGoalsMapper.toListResp(savingsService.listSavingsGoals(user.getId(), target));
   }
 
   @DeleteMapping("/{id}")
@@ -121,5 +132,17 @@ public class SavingController {
         .map(userId -> savingsService.deleteContribution(id, contributionId, userId))
         .map(savingsGoalsMapper::toResp)
         .orElseThrow();
+  }
+
+  @GetMapping("/summary")
+  public SavingsSummary summary(
+      @AuthenticationPrincipal User user,
+      @RequestParam(required = false) Integer year,
+      @RequestParam(required = false) Integer month) {
+    YearMonth target =
+        (year != null && month != null)
+            ? YearMonth.of(year, month)
+            : DateUtil.getCurrentYearMonth();
+    return savingsService.getSummary(user.getId(), target);
   }
 }

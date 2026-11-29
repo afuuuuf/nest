@@ -5,9 +5,9 @@ import java.util.UUID;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import nest.com.budget_app.entities.User;
 import nest.com.budget_app.enums.Category;
 import nest.com.budget_app.enums.TransactionFlow;
-import nest.com.budget_app.models.User;
 
 @Getter
 @Setter

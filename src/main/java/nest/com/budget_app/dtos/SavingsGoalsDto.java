@@ -6,8 +6,8 @@ import java.util.UUID;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import nest.com.budget_app.entities.User;
 import nest.com.budget_app.enums.SavingGoalStatus;
-import nest.com.budget_app.models.User;
 
 @Getter
 @Setter
@@ -22,6 +22,7 @@ public class SavingsGoalsDto {
   private Double percentComplete;
   private LocalDate targetDate;
   private Long monthlyNeeded;
+  private long addedThisMonth;
   private Boolean onTrack;
   private SavingGoalStatus status;
   private String icon;

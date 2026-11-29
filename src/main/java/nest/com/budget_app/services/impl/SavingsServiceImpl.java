@@ -2,26 +2,28 @@ package nest.com.budget_app.services.impl;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
-import nest.com.budget_app.dtos.ContributionResult;
-import nest.com.budget_app.dtos.GoalTotal;
-import nest.com.budget_app.dtos.SavingsContributionDto;
-import nest.com.budget_app.dtos.SavingsGoalsDto;
+import nest.com.budget_app.constants.DateConstants;
+import nest.com.budget_app.dtos.*;
+import nest.com.budget_app.entities.SavingsContribution;
+import nest.com.budget_app.entities.SavingsGoal;
+import nest.com.budget_app.entities.User;
 import nest.com.budget_app.enums.SavingGoalStatus;
+import nest.com.budget_app.enums.TransactionFlow;
 import nest.com.budget_app.exceptions.NotFoundException;
+import nest.com.budget_app.exceptions.UnsupportedActionException;
 import nest.com.budget_app.mappers.SavingsContributionMapper;
 import nest.com.budget_app.mappers.SavingsGoalsMapper;
-import nest.com.budget_app.models.SavingsContribution;
-import nest.com.budget_app.models.SavingsGoal;
-import nest.com.budget_app.models.User;
 import nest.com.budget_app.repositories.SavingsContributionRepository;
 import nest.com.budget_app.repositories.SavingsGoalRepository;
 import nest.com.budget_app.services.SavingsService;
+import nest.com.budget_app.services.TransactionService;
 import nest.com.budget_app.utils.DateUtil;
 import org.springframework.stereotype.Service;
 
@@ -36,11 +38,15 @@ public class SavingsServiceImpl implements SavingsService {
   private final SavingsContributionMapper savingsContributionMapper;
   private final SavingsGoalRepository savingsGoalRepository;
   private final SavingsContributionRepository savingsContributionRepository;
+  private final TransactionService transactionService;
 
   @Override
   public SavingsGoalsDto createSavingsGoals(SavingsGoalsDto dto) {
     SavingsGoal goal = savingsGoalsMapper.toEntity(dto);
     goal.setStatus(SavingGoalStatus.ACTIVE);
+    if (dto.getTargetAmount() > availableBalance(dto.getUser().getId())) {
+      throw new UnsupportedActionException("Insufficient available balance");
+    }
     SavingsGoal saved = savingsGoalRepository.save(goal);
     return withProgress(savingsGoalsMapper.toDto(saved), 0L);
   }
@@ -48,6 +54,10 @@ public class SavingsServiceImpl implements SavingsService {
   @Override
   public SavingsGoalsDto updateSavingsGoals(UUID goalId, UUID userId, SavingsGoalsDto changes) {
     SavingsGoal goal = getSavingsGoalByIdAndUserId(goalId, userId);
+    long savedAmount = savingsContributionRepository.sumAmountByGoalId(goalId);
+    if (changes.getTargetAmount() < savedAmount) {
+      throw new UnsupportedActionException("Target canot be lower than the amount already saved");
+    }
     savingsGoalsMapper.updateEntity(changes, goal);
     SavingsGoal saved = savingsGoalRepository.save(goal);
     return refreshGoalProgress(saved);
@@ -61,14 +71,32 @@ public class SavingsServiceImpl implements SavingsService {
   }
 
   @Override
-  public List<SavingsGoalsDto> listSavingsGoals(UUID userId) {
+  public List<SavingsGoalsDto> listSavingsGoals(UUID userId, YearMonth targetedYearMonth) {
     List<SavingsGoal> goals =
         savingsGoalRepository.findByUser_IdAndDeletedAtIsNullOrderByCreatedAtDesc(userId);
+
     Map<UUID, Long> totals =
         savingsContributionRepository.sumByGoalForUser(userId).stream()
             .collect(Collectors.toMap(GoalTotal::goalId, GoalTotal::total));
+
+    Map<UUID, Long> added =
+        savingsContributionRepository
+            .sumByGoalForUserBetween(
+                userId,
+                targetedYearMonth.atDay(DateConstants.FIRST_DAY_OF_THE_MONTH),
+                targetedYearMonth
+                    .plusMonths(DateConstants.ADD_ONE_MONTH_FROM_CURRENT_MONTH)
+                    .atDay(DateConstants.FIRST_DAY_OF_THE_MONTH))
+            .stream()
+            .collect(Collectors.toMap(GoalTotal::goalId, GoalTotal::total));
+
     return goals.stream()
-        .map(g -> withProgress(savingsGoalsMapper.toDto(g), totals.getOrDefault(g.getId(), 0L)))
+        .map(g -> {
+          SavingsGoalsDto dto =
+              withProgress(savingsGoalsMapper.toDto(g), totals.getOrDefault(g.getId(), 0L));
+          dto.setAddedThisMonth(added.getOrDefault(g.getId(), 0L));
+          return dto;
+        })
         .toList();
   }
 
@@ -123,6 +151,25 @@ public class SavingsServiceImpl implements SavingsService {
     getSavingsGoalByIdAndUserId(goalId, userId);
     return savingsContributionMapper.toDtos(
         savingsContributionRepository.findByGoal_IdOrderByContributedAtDescCreatedAtDesc(goalId));
+  }
+
+  @Override
+  public long sumContributions(UUID userId, YearMonth targetedYearMonth) {
+    return savingsContributionRepository.sumAmountByUserAndPeriod(
+        userId,
+        targetedYearMonth.atDay(DateConstants.FIRST_DAY_OF_THE_MONTH),
+        targetedYearMonth
+            .plusMonths(DateConstants.ADD_ONE_MONTH_FROM_CURRENT_MONTH)
+            .atDay(DateConstants.FIRST_DAY_OF_THE_MONTH));
+  }
+
+  @Override
+  public SavingsSummary getSummary(UUID userId, YearMonth targetedYearMonth) {
+    return new SavingsSummary(
+        savingsContributionRepository.sumAmountByUser(userId),
+        (int) savingsGoalRepository.countByUser_IdAndDeletedAtIsNull(userId),
+        savingsGoalRepository.sumTargetByUser(userId),
+        sumContributions(userId, targetedYearMonth));
   }
 
   private SavingsGoal getSavingsGoalByIdAndUserId(UUID goalId, UUID userId) {
@@ -189,5 +236,14 @@ public class SavingsServiceImpl implements SavingsService {
     long elapsedDays = ChronoUnit.DAYS.between(start, today);
     double timeElapsed = Math.clamp((double) elapsedDays / totalDays, 0.0, 1.0);
     dto.setOnTrack(percent / 100.0 >= timeElapsed);
+  }
+
+  private long availableBalance(UUID userId) {
+    long income =
+        transactionService.getTransactionSumByTransactionFlowType(TransactionFlow.INCOME, userId);
+    long expenses =
+        transactionService.getTransactionSumByTransactionFlowType(TransactionFlow.EXPENSE, userId);
+    long saved = savingsContributionRepository.sumAmountByUser(userId);
+    return income - expenses - saved;
   }
 }

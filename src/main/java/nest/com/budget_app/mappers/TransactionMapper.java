@@ -4,8 +4,8 @@ import java.util.List;
 import nest.com.budget_app.controllers.dtos.requests.TransactionUpsertRequest;
 import nest.com.budget_app.controllers.dtos.responses.TransactionUpsertResponse;
 import nest.com.budget_app.dtos.TransactionDto;
-import nest.com.budget_app.models.Transaction;
-import nest.com.budget_app.models.User;
+import nest.com.budget_app.entities.Transaction;
+import nest.com.budget_app.entities.User;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

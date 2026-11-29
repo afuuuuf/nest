@@ -1,19 +1,25 @@
 package nest.com.budget_app.services.impl;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
-import nest.com.budget_app.dtos.CategoryTotal;
+import nest.com.budget_app.dtos.DashboardDto.CategorySpending;
 import nest.com.budget_app.dtos.TransactionDto;
-import nest.com.budget_app.enums.Category;
+import nest.com.budget_app.dtos.TransactionFilter;
+import nest.com.budget_app.entities.Transaction;
+import nest.com.budget_app.entities.User;
 import nest.com.budget_app.enums.TransactionFlow;
 import nest.com.budget_app.exceptions.NotFoundException;
 import nest.com.budget_app.mappers.TransactionMapper;
-import nest.com.budget_app.models.Transaction;
-import nest.com.budget_app.models.User;
 import nest.com.budget_app.repositories.TransactionRepository;
+import nest.com.budget_app.repositories.specifications.TransactionSpecifications;
 import nest.com.budget_app.services.TransactionService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -39,10 +45,12 @@ public class TransactionServiceImpl implements TransactionService {
   }
 
   @Override
-  public List<TransactionDto> getTransactions(UUID userId) {
-    List<Transaction> transactionList =
-        transactionRepository.findAllByUser_IdAndDeletedAtIsNull(userId);
-    return transactionMapper.toDtos(transactionList);
+  public Page<TransactionDto> getTransactions(
+      UUID userId, TransactionFilter filter, int page, int size) {
+    Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
+    return transactionRepository
+        .findAll(TransactionSpecifications.from(userId, filter), pageable)
+        .map(transactionMapper::toDto);
   }
 
   @Override
@@ -54,12 +62,23 @@ public class TransactionServiceImpl implements TransactionService {
 
   @Override
   public long getTransactionSumByTransactionFlowType(TransactionFlow transactionFlow, UUID userId) {
-    return transactionRepository.sumByFlow(transactionFlow, userId);
+    return transactionRepository.sumAllByFlow(transactionFlow, userId);
   }
 
   @Override
-  public List<CategoryTotal> getTransactionSumByCategory(Category category, UUID userId) {
-    return transactionRepository.sumExpensesByCategory(userId);
+  public long getTransactionSumByTransactionFlowTypeInPeriodTime(
+      TransactionFlow transactionFlow,
+      UUID userId,
+      Instant targetedStartDate,
+      Instant targetedEndDate) {
+    return transactionRepository.sumByFlow(
+        transactionFlow, userId, targetedStartDate, targetedEndDate);
+  }
+
+  @Override
+  public List<CategorySpending> getTransactionSumByCategory(
+      UUID userId, Instant targetedStartDate, Instant targetedEndDate) {
+    return transactionRepository.sumExpensesByCategory(userId, targetedStartDate, targetedEndDate);
   }
 
   @Override
@@ -69,11 +88,7 @@ public class TransactionServiceImpl implements TransactionService {
 
   @Override
   public double getNetSavingsRate(long totalIncome, long totalExpense) {
-    if (totalIncome == 0) {
-      return 0.0;
-    }
-    long netCashFlow = getNetCashFlow(totalIncome, totalExpense);
-    return netCashFlow * 100.0 / totalIncome;
+    return totalIncome == 0 ? 0.0 : getNetCashFlow(totalIncome, totalExpense) * 100.0 / totalIncome;
   }
 
   private Transaction getTransactionByIdAndUserId(UUID id, User user) {

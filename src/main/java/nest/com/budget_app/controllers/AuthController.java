@@ -2,9 +2,9 @@ package nest.com.budget_app.controllers;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import nest.com.budget_app.controllers.dtos.requests.AuthLoginRequest;
 import nest.com.budget_app.controllers.dtos.requests.AuthRefreshRequest;
 import nest.com.budget_app.controllers.dtos.requests.AuthRegisterRequest;
+import nest.com.budget_app.controllers.dtos.requests.BaseAuthRequest;
 import nest.com.budget_app.controllers.dtos.responses.AuthResponse;
 import nest.com.budget_app.dtos.AuthDto;
 import nest.com.budget_app.mappers.AuthMapper;
@@ -26,7 +26,7 @@ public class AuthController {
   }
 
   @PostMapping("/login")
-  public AuthResponse login(@Valid @RequestBody AuthLoginRequest request) {
+  public AuthResponse login(@Valid @RequestBody BaseAuthRequest request) {
     AuthDto authDto = authMapper.toDto(request);
     return authService.login(authDto);
   }
