@@ -91,6 +91,13 @@ public class TransactionServiceImpl implements TransactionService {
     return totalIncome == 0 ? 0.0 : getNetCashFlow(totalIncome, totalExpense) * 100.0 / totalIncome;
   }
 
+  @Override
+  public List<TransactionDto> getRecentTransactions(UUID userId, int limit) {
+    Pageable p = PageRequest.of(0, limit, Sort.by(Sort.Direction.DESC, "createdAt"));
+    return transactionMapper.toDtos(
+        transactionRepository.findByUser_IdAndDeletedAtIsNull(userId, p));
+  }
+
   private Transaction getTransactionByIdAndUserId(UUID id, User user) {
     return transactionRepository
         .findByIdAndUser_IdAndDeletedAtIsNull(id, user.getId())

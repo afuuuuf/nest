@@ -7,6 +7,7 @@ import java.util.UUID;
 import nest.com.budget_app.dtos.DashboardDto.CategorySpending;
 import nest.com.budget_app.entities.Transaction;
 import nest.com.budget_app.enums.TransactionFlow;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
@@ -14,7 +15,7 @@ import org.springframework.data.repository.query.Param;
 
 public interface TransactionRepository
     extends JpaRepository<Transaction, UUID>, JpaSpecificationExecutor<Transaction> {
-  List<Transaction> findAllByUser_IdAndDeletedAtIsNull(UUID userId);
+  List<Transaction> findByUser_IdAndDeletedAtIsNull(UUID userId, Pageable pageable);
 
   Optional<Transaction> findByIdAndUser_IdAndDeletedAtIsNull(UUID id, UUID userId);
 

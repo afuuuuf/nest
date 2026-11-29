@@ -33,4 +33,6 @@ public interface TransactionService {
   long getNetCashFlow(long totalIncome, long totalExpense);
 
   double getNetSavingsRate(long totalIncome, long totalExpense);
+
+  List<TransactionDto> getRecentTransactions(UUID userId, int limit);
 }

@@ -18,6 +18,7 @@ public class DashboardDto {
   private List<BudgetOverview> budgetOverview;
   private List<CategorySpending> categorySpending;
   private SavingsSummary savings;
+  private List<TransactionDto> recentTransactions;
 
   @Getter
   @Setter

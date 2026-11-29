@@ -76,6 +76,7 @@ public class DashboardServiceImpl implements DashboardService {
         .budgetOverview(budgetOverviewList)
         .categorySpending(categorySpending)
         .savings(savingsService.getSummary(userId, targetedYearMonth))
+        .recentTransactions(transactionService.getRecentTransactions(userId, 5))
         .build();
   }
 }
