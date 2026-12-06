@@ -1,6 +1,7 @@
 package nest.com.budget_app.services;
 
 import java.time.Month;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.UUID;
 import nest.com.budget_app.dtos.BudgetDto;
@@ -12,7 +13,7 @@ public interface BudgetService {
 
   BudgetDto editBudget(BudgetDto budgetDto);
 
-  BudgetDto getBudgetDetails(Category category, Month month, UUID userId);
+  BudgetDto getBudgetDetails(Category category, YearMonth targetedYearMonth, UUID userId);
 
   List<BudgetDto> getBudgetListByYearAndMonth(int year, Month month, UUID userId);
 }

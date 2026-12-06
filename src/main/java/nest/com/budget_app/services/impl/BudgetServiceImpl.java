@@ -1,6 +1,7 @@
 package nest.com.budget_app.services.impl;
 
 import java.time.Month;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -29,9 +30,8 @@ public class BudgetServiceImpl implements BudgetService {
 
   @Override
   public BudgetDto createBudget(BudgetDto budgetDto, User user) {
-
     Month month = DateUtil.getCurrentMonth();
-
+    int year = DateUtil.getCurrentYear();
     if (budgetDto.getCategory() != null
         && budgetRepository.existsByCategoryAndCreatedMonthAndUser_IdAndDeletedAtIsNull(
             budgetDto.getCategory(), month, user.getId())) {
@@ -39,12 +39,9 @@ public class BudgetServiceImpl implements BudgetService {
       throw new UnsupportedActionException(
           DUPLICATED_BUDGET_ERROR_MSG.formatted(budgetDto.getCategory(), month));
     }
-
-    Budget budget = budgetMapper.toEntity(budgetDto, month);
+    Budget budget = budgetMapper.toEntity(budgetDto, month, year);
     budget.setUser(user);
-
     Budget savedBudget = budgetRepository.save(budget);
-
     return budgetMapper.toDto(savedBudget);
   }
 
@@ -59,8 +56,10 @@ public class BudgetServiceImpl implements BudgetService {
   }
 
   @Override
-  public BudgetDto getBudgetDetails(Category category, Month month, UUID userId) {
-    Budget budget = getBudgetEntityByCategoryAndMonthAndUserId(category, month, userId);
+  public BudgetDto getBudgetDetails(Category category, YearMonth targetedYearMonth, UUID userId) {
+    int year = targetedYearMonth.getYear();
+    Month month = targetedYearMonth.getMonth();
+    Budget budget = getBudgetEntityByCategoryAndMonthAndUserId(category, month, year, userId);
     return budgetMapper.toDto(budget);
   }
 
@@ -74,6 +73,13 @@ public class BudgetServiceImpl implements BudgetService {
       Category category, Month month, UUID userId) {
     return budgetRepository
         .findByCategoryAndCreatedMonthAndUser_Id(category, month, userId)
+        .orElseThrow(() -> new NotFoundException(BUDGET_NOT_FOUND_MSG.formatted(category, month)));
+  }
+
+  private Budget getBudgetEntityByCategoryAndMonthAndUserId(
+      Category category, Month month, int year, UUID userId) {
+    return budgetRepository
+        .findByCategoryAndCreatedMonthAndYearCreatedAndUser_Id(category, month, year, userId)
         .orElseThrow(() -> new NotFoundException(BUDGET_NOT_FOUND_MSG.formatted(category, month)));
   }
 }

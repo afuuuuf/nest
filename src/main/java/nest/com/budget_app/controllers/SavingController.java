@@ -81,6 +81,7 @@ public class SavingController {
   }
 
   @DeleteMapping("/{id}")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
   public void deleteSavingsGoals(@AuthenticationPrincipal User user, @PathVariable UUID id) {
     savingsService.deleteSavingsGoals(id, user.getId());
   }

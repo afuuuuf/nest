@@ -24,18 +24,22 @@ public class DateUtil {
     return getCurrentTime().getMonth();
   }
 
-  public static YearMonth getCurrentYearMonth() {
+  public int getCurrentYear() {
+    return getCurrentTime().getYear();
+  }
+
+  public YearMonth getCurrentYearMonth() {
     return YearMonth.now(LOCAL_TIMEZONE);
   }
 
-  public static Instant startOfMonth(YearMonth yearMonth) {
+  public Instant startOfMonth(YearMonth yearMonth) {
     return yearMonth
         .atDay(DateConstants.FIRST_DAY_OF_THE_MONTH)
         .atStartOfDay(LOCAL_TIMEZONE)
         .toInstant();
   }
 
-  public static Instant endOfMonth(YearMonth yearMonth) {
+  public Instant endOfMonth(YearMonth yearMonth) {
     return startOfMonth(yearMonth.plusMonths(DateConstants.ADD_ONE_MONTH_FROM_CURRENT_MONTH));
   }
 

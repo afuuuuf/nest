@@ -15,6 +15,9 @@ public interface BudgetRepository extends JpaRepository<Budget, UUID> {
   Optional<Budget> findByCategoryAndCreatedMonthAndUser_Id(
       Category category, Month createdMonth, UUID userId);
 
+  Optional<Budget> findByCategoryAndCreatedMonthAndYearCreatedAndUser_Id(
+      Category category, Month createdMonth, int yearCreated, UUID userId);
+
   List<Budget> findByYearCreatedAndCreatedMonthAndUser_IdAndDeletedAtIsNull(
       int year, Month month, UUID userId);
 }

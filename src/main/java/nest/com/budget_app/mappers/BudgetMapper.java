@@ -22,7 +22,8 @@ public interface BudgetMapper {
   BudgetDto toDto(BudgetUpsertRequest upsertRequest, User user, Category category, Month month);
 
   @Mapping(target = "createdMonth", source = "month")
-  Budget toEntity(BudgetDto budgetDto, Month month);
+  @Mapping(target = "yearCreated", source = "year")
+  Budget toEntity(BudgetDto budgetDto, Month month, int year);
 
   BudgetDto toDto(Budget budget);
 
