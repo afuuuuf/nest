@@ -1,0 +1,1 @@
+ALTER TABLE budgets ADD COLUMN budget_cycle varchar(10) DEFAULT 'MONTHLY';

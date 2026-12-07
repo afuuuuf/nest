@@ -6,6 +6,7 @@ import nest.com.budget_app.dtos.FieldErrorItem;
 import nest.com.budget_app.dtos.ValidationApiError;
 import nest.com.budget_app.exceptions.*;
 import nest.com.budget_app.utils.StringUtils;
+import org.springframework.boot.json.JsonParseException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,6 +15,9 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import tools.jackson.databind.exc.InvalidFormatException;
+import tools.jackson.databind.exc.UnrecognizedPropertyException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -36,12 +40,31 @@ public class GlobalExceptionHandler {
 
   @ExceptionHandler(HttpMessageNotReadableException.class)
   public ResponseEntity<ApiError> handleUnreadableBody(HttpMessageNotReadableException ex) {
-    return ResponseEntity.badRequest().body(new ApiError("Malformed or invalid request body."));
+    Throwable cause = ex.getMostSpecificCause();
+    String message = "Malformed or invalid request body.";
+    if (cause instanceof UnrecognizedPropertyException upe) {
+      message = String.format("Unrecognized field '%s'", upe.getPropertyName());
+    } else if (cause instanceof JsonParseException) {
+      message = "Invalid JSON syntax.";
+    } else if (cause instanceof InvalidFormatException ife) {
+      message =
+          String.format(
+              "Invalid value '%s' for field '%s'.",
+              ife.getValue(),
+              ife.getPath().isEmpty() ? "unknown" : ife.getPath().getLast().getPropertyName());
+    }
+    return ResponseEntity.badRequest().body(new ApiError(message));
   }
 
   @ExceptionHandler({HandlerMethodValidationException.class, ConstraintViolationException.class})
   public ResponseEntity<ApiError> handleParams(Exception ex) {
     return ResponseEntity.badRequest().body(new ApiError("Invalid request parameter."));
+  }
+
+  @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+  public ResponseEntity<ApiError> handleParams(MethodArgumentTypeMismatchException ex) {
+    return ResponseEntity.badRequest()
+        .body(new ApiError(String.format("Invalid path value: '%s'", ex.getValue().toString())));
   }
 
   @ExceptionHandler(UnexpectedTypeException.class)

@@ -12,9 +12,6 @@ public interface BudgetRepository extends JpaRepository<Budget, UUID> {
   boolean existsByCategoryAndCreatedMonthAndUser_IdAndDeletedAtIsNull(
       Category category, Month createdMonth, UUID userId);
 
-  Optional<Budget> findByCategoryAndCreatedMonthAndUser_Id(
-      Category category, Month createdMonth, UUID userId);
-
   Optional<Budget> findByCategoryAndCreatedMonthAndYearCreatedAndUser_Id(
       Category category, Month createdMonth, int yearCreated, UUID userId);
 

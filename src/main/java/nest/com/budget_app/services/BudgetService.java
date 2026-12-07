@@ -7,11 +7,14 @@ import java.util.UUID;
 import nest.com.budget_app.dtos.BudgetDto;
 import nest.com.budget_app.entities.User;
 import nest.com.budget_app.enums.Category;
+import org.springframework.data.domain.Page;
 
 public interface BudgetService {
   BudgetDto createBudget(BudgetDto budgetDto, User user);
 
   BudgetDto editBudget(BudgetDto budgetDto);
+
+  Page<BudgetDto> getBudgets(UUID userId, YearMonth targetedYearMonth, int page, int size);
 
   BudgetDto getBudgetDetails(Category category, YearMonth targetedYearMonth, UUID userId);
 
