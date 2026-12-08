@@ -5,8 +5,10 @@ import java.util.List;
 import java.util.UUID;
 import nest.com.budget_app.controllers.dtos.requests.BudgetEditRequest;
 import nest.com.budget_app.controllers.dtos.requests.BudgetUpsertRequest;
+import nest.com.budget_app.controllers.dtos.responses.BudgetListItemResponse;
 import nest.com.budget_app.controllers.dtos.responses.BudgetUpsertResponse;
 import nest.com.budget_app.dtos.BudgetDto;
+import nest.com.budget_app.dtos.BudgetSummaryDto;
 import nest.com.budget_app.entities.Budget;
 import nest.com.budget_app.entities.User;
 import org.mapstruct.Mapper;
@@ -35,4 +37,8 @@ public interface BudgetMapper {
   List<BudgetDto> toDtos(List<Budget> budgets);
 
   BudgetUpsertResponse toResp(BudgetDto budgetDto);
+
+  BudgetListItemResponse toListItemResp(BudgetSummaryDto summary);
+
+  List<BudgetListItemResponse> toListItemResps(List<BudgetSummaryDto> summaries);
 }

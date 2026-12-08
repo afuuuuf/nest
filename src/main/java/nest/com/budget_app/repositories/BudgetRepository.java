@@ -9,12 +9,11 @@ import nest.com.budget_app.enums.Category;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface BudgetRepository extends JpaRepository<Budget, UUID> {
-  boolean existsByCategoryAndCreatedMonthAndUser_IdAndDeletedAtIsNull(
-      Category category, Month createdMonth, UUID userId);
-
-  Optional<Budget> findByCategoryAndCreatedMonthAndYearCreatedAndUser_Id(
+  boolean existsByCategoryAndCreatedMonthAndYearCreatedAndUser_IdAndDeletedAtIsNull(
       Category category, Month createdMonth, int yearCreated, UUID userId);
 
-  List<Budget> findByYearCreatedAndCreatedMonthAndUser_IdAndDeletedAtIsNull(
+  Optional<Budget> findByIdAndUser_IdAndDeletedAtIsNull(UUID id, UUID userId);
+
+  List<Budget> findByYearCreatedAndCreatedMonthAndUser_IdAndDeletedAtIsNullOrderByCreatedAtAsc(
       int year, Month month, UUID userId);
 }

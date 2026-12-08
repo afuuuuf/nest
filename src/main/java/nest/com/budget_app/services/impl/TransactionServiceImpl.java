@@ -1,10 +1,10 @@
 package nest.com.budget_app.services.impl;
 
 import java.time.Instant;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import nest.com.budget_app.dtos.DashboardDto.CategorySpending;
 import nest.com.budget_app.dtos.TransactionDto;
 import nest.com.budget_app.dtos.TransactionFilter;
@@ -16,12 +16,14 @@ import nest.com.budget_app.mappers.TransactionMapper;
 import nest.com.budget_app.repositories.TransactionRepository;
 import nest.com.budget_app.repositories.specifications.TransactionSpecifications;
 import nest.com.budget_app.services.TransactionService;
+import nest.com.budget_app.utils.DateUtil;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class TransactionServiceImpl implements TransactionService {
@@ -33,6 +35,12 @@ public class TransactionServiceImpl implements TransactionService {
 
   @Override
   public TransactionDto createTransaction(TransactionDto transactionDto) {
+    log.info(
+        "User {} is creating a transaction of {} flow for {} for amount of {}",
+        transactionDto.getUser().getEmail(),
+        transactionDto.getCategory(),
+        transactionDto.getTransactionFlow(),
+        transactionDto.getAmount());
     Transaction transaction = transactionMapper.toEntity(transactionDto);
     Transaction createdTransaction = transactionRepository.save(transaction);
     return transactionMapper.toDto(createdTransaction);
@@ -56,7 +64,7 @@ public class TransactionServiceImpl implements TransactionService {
   @Override
   public void deleteTransaction(UUID id, User user) {
     Transaction transaction = getTransactionByIdAndUserId(id, user);
-    transaction.setDeletedAt(LocalDateTime.now());
+    transaction.setDeletedAt(DateUtil.getCurrentTime().toLocalDateTime());
     transactionRepository.save(transaction);
   }
 

@@ -11,9 +11,9 @@ import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import nest.com.budget_app.controllers.dtos.requests.BudgetEditRequest;
 import nest.com.budget_app.controllers.dtos.requests.BudgetUpsertRequest;
+import nest.com.budget_app.controllers.dtos.responses.BudgetListResponse;
 import nest.com.budget_app.controllers.dtos.responses.BudgetUpsertResponse;
 import nest.com.budget_app.entities.User;
-import nest.com.budget_app.enums.Category;
 import nest.com.budget_app.mappers.BudgetMapper;
 import nest.com.budget_app.services.BudgetService;
 import nest.com.budget_app.utils.DateUtil;
@@ -54,33 +54,27 @@ public class BudgetController {
         .orElseThrow();
   }
 
-  //  @GetMapping
-  //  public PageResponse<BudgetUpsertResponse> getBudgets(
-  //          @AuthenticationPrincipal User user,
-  //          @RequestParam(required = false) @Min(2000) @Max(2100) Integer year,
-  //          @RequestParam Month month,
-  //          @RequestParam(defaultValue = "0") @Min(0) int page,
-  //          @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
-  //    YearMonth targetedYearMonth =
-  //            (year != null && month != null)
-  //                    ? YearMonth.of(year, month)
-  //                    : DateUtil.getCurrentYearMonth();
-  //    return Optional.of(budgetService.getBudgets(user.getId(), targetedYearMonth, page, size))
-  //            .map(budgetMapper::toResp)
-  //            .orElseThrow();
-  //  }
-
   @GetMapping
-  public BudgetUpsertResponse getBudgetDetails(
+  public BudgetListResponse getBudgets(
       @AuthenticationPrincipal User user,
-      @RequestParam Category category,
       @RequestParam(required = false) @Min(2000) @Max(2100) Integer year,
-      @RequestParam Month month) {
+      @RequestParam(required = false) Month month) {
     YearMonth targetedYearMonth =
         (year != null && month != null)
             ? YearMonth.of(year, month)
             : DateUtil.getCurrentYearMonth();
-    return Optional.of(budgetService.getBudgetDetails(category, targetedYearMonth, user.getId()))
+    return Optional.of(targetedYearMonth)
+        .map(yearMonth -> budgetService.getBudgetsList(user.getId(), yearMonth))
+        .map(budgetMapper::toListItemResps)
+        .map(BudgetListResponse::new)
+        .orElseThrow();
+  }
+
+  @GetMapping("/{id}")
+  public BudgetUpsertResponse getBudgetDetails(
+      @AuthenticationPrincipal User user, @PathVariable @NotNull UUID id) {
+    return Optional.of(id)
+        .map(budgetId -> budgetService.getBudgetDetails(budgetId, user.getId()))
         .map(budgetMapper::toResp)
         .orElseThrow();
   }
