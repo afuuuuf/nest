@@ -7,6 +7,7 @@ import java.util.UUID;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import nest.com.budget_app.enums.BudgetCycle;
 import nest.com.budget_app.enums.Category;
 import org.hibernate.annotations.UuidGenerator;
 
@@ -29,6 +30,10 @@ public class Budget extends BaseEntity {
 
   @Column(nullable = false)
   private Long amount;
+
+  @Enumerated(EnumType.STRING)
+  @Column(nullable = false, length = 10)
+  private BudgetCycle budgetCycle;
 
   @Enumerated(EnumType.STRING)
   @Column(nullable = false, length = 20)

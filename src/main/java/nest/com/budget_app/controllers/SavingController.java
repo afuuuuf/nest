@@ -41,7 +41,7 @@ public class SavingController {
       @AuthenticationPrincipal User user, @Valid @RequestBody SavingsGoalUpsertRequest request) {
     return Optional.of(request)
         .map(r -> savingsGoalsMapper.toDto(r, user))
-        .map(dto -> savingsService.createSavingsGoals(dto))
+        .map(savingsService::createSavingsGoals)
         .map(savingsGoalsMapper::toResp)
         .orElseThrow();
   }
@@ -52,7 +52,7 @@ public class SavingController {
       @PathVariable UUID id,
       @Valid @RequestBody SavingsGoalEditRequest request) {
     return Optional.of(request)
-        .map(r -> savingsGoalsMapper.toDto(r))
+        .map(savingsGoalsMapper::toDto)
         .map(changes -> savingsService.updateSavingsGoals(id, user.getId(), changes))
         .map(savingsGoalsMapper::toResp)
         .orElseThrow();
@@ -81,6 +81,7 @@ public class SavingController {
   }
 
   @DeleteMapping("/{id}")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
   public void deleteSavingsGoals(@AuthenticationPrincipal User user, @PathVariable UUID id) {
     savingsService.deleteSavingsGoals(id, user.getId());
   }
@@ -92,7 +93,7 @@ public class SavingController {
       @PathVariable UUID id,
       @Valid @RequestBody SavingsGoalUpsertRequest request) {
     return Optional.of(request)
-        .map(r -> savingsContributionMapper.toDto(r))
+        .map(savingsContributionMapper::toDto)
         .map(dto -> savingsService.createContribution(id, user, dto))
         .map(savingsContributionMapper::toResultResp)
         .orElseThrow();
@@ -115,7 +116,7 @@ public class SavingController {
       @PathVariable UUID contributionId,
       @Valid @RequestBody SavingsGoalEditRequest request) {
     return Optional.of(request)
-        .map(r -> savingsContributionMapper.toDto(r))
+        .map(savingsContributionMapper::toDto)
         .map(
             changes -> savingsService.updateContribution(id, contributionId, user.getId(), changes))
         .map(savingsContributionMapper::toResultResp)

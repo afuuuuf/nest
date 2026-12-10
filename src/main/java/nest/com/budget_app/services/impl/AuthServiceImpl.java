@@ -2,6 +2,7 @@ package nest.com.budget_app.services.impl;
 
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import nest.com.budget_app.controllers.dtos.responses.AuthResponse;
 import nest.com.budget_app.dtos.AuthDto;
 import nest.com.budget_app.dtos.TokenClaims;
@@ -16,6 +17,7 @@ import nest.com.budget_app.utils.MoneyUtil;
 import nest.com.budget_app.utils.PasswordUtil;
 import org.springframework.stereotype.Service;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class AuthServiceImpl implements AuthService {
@@ -24,11 +26,13 @@ public class AuthServiceImpl implements AuthService {
 
   @Override
   public AuthResponse register(AuthDto authDto) {
+    String userEmail = authDto.getEmail();
+    log.info("Registering user with email: {}", userEmail);
     if (userRepository.findByEmail(authDto.getEmail()).isPresent()) {
       throw new UnsupportedActionException("Email already registered.");
     }
     User user = new User();
-    user.setEmail(authDto.getEmail());
+    user.setEmail(userEmail);
     user.setPasswordHash(PasswordUtil.hashPassword(authDto.getPassword()));
     user.setUsername(authDto.getUsername());
     user.setFirstName(authDto.getFirstName());
@@ -39,11 +43,13 @@ public class AuthServiceImpl implements AuthService {
             : MoneyUtil.DEFAULT_CURRENCY);
 
     User savedUser = userRepository.save(user);
+    log.info("Successfully registered user with email: {}", userEmail);
     return issueTokens(String.valueOf(savedUser.getId()));
   }
 
   @Override
   public AuthResponse login(AuthDto authDto) {
+    log.info("{} is logging in.", authDto.getEmail());
     User user =
         userRepository
             .findByEmail(authDto.getEmail())

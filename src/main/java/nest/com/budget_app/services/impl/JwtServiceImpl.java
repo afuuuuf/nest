@@ -48,7 +48,7 @@ public class JwtServiceImpl implements JwtService {
       Jwt jwt = decoder.decode(token);
       return new TokenClaims(
           jwt.getSubject(), jwt.getClaimAsString("type"), jwt.getIssuedAt(), jwt.getExpiresAt());
-    } catch (JwtException e) {
+    } catch (JwtException _) {
       throw new UnauthorizedException("Invalid or expired token.");
     }
   }
