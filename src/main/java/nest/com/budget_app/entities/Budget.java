@@ -1,7 +1,7 @@
 package nest.com.budget_app.entities;
 
 import jakarta.persistence.*;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.time.Month;
 import java.util.UUID;
 import lombok.Getter;
@@ -46,5 +46,5 @@ public class Budget extends BaseEntity {
   @Column(nullable = false)
   private int yearCreated;
 
-  private LocalDateTime deletedAt;
+  private Instant deletedAt;
 }
