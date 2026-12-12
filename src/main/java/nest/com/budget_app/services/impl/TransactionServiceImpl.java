@@ -16,7 +16,6 @@ import nest.com.budget_app.mappers.TransactionMapper;
 import nest.com.budget_app.repositories.TransactionRepository;
 import nest.com.budget_app.repositories.specifications.TransactionSpecifications;
 import nest.com.budget_app.services.TransactionService;
-import nest.com.budget_app.utils.DateUtil;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -64,7 +63,7 @@ public class TransactionServiceImpl implements TransactionService {
   @Override
   public void deleteTransaction(UUID id, User user) {
     Transaction transaction = getTransactionByIdAndUserId(id, user);
-    transaction.setDeletedAt(DateUtil.getCurrentTime().toLocalDateTime());
+    transaction.setDeletedAt(Instant.now());
     transactionRepository.save(transaction);
   }
 

@@ -72,12 +72,6 @@ public class GlobalExceptionHandler {
     return ResponseEntity.badRequest().body(new ApiError("Invalid type: " + ex));
   }
 
-  @ExceptionHandler(UnprocessableException.class)
-  public ResponseEntity<ApiError> handleUnprocessable(UnprocessableException ex) {
-    return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY)
-        .body(new ApiError(ex.getMessage()));
-  }
-
   @ExceptionHandler(NotFoundException.class)
   public ResponseEntity<ApiError> handleNotFound(NotFoundException ex) {
     return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiError(ex.getMessage()));
