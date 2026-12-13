@@ -7,7 +7,6 @@ import nest.com.budget_app.dtos.ContributionResult;
 import nest.com.budget_app.dtos.SavingsContributionDto;
 import nest.com.budget_app.dtos.SavingsGoalsDto;
 import nest.com.budget_app.dtos.SavingsSummary;
-import nest.com.budget_app.entities.User;
 
 public interface SavingsService {
 
@@ -21,10 +20,10 @@ public interface SavingsService {
 
   void deleteSavingsGoals(UUID goalId, UUID userId);
 
-  ContributionResult createContribution(UUID goalId, User user, SavingsContributionDto dto);
+  ContributionResult createContribution(UUID goalId, SavingsContributionDto dto);
 
   ContributionResult updateContribution(
-      UUID goalId, UUID contributionId, UUID userId, SavingsContributionDto changes);
+      UUID goalId, UUID contributionId, SavingsContributionDto changes);
 
   SavingsGoalsDto deleteContribution(UUID goalId, UUID contributionId, UUID userId);
 

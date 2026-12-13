@@ -9,6 +9,7 @@ import nest.com.budget_app.controllers.dtos.responses.SavingsContributionResultR
 import nest.com.budget_app.dtos.ContributionResult;
 import nest.com.budget_app.dtos.SavingsContributionDto;
 import nest.com.budget_app.entities.SavingsContribution;
+import nest.com.budget_app.entities.User;
 import org.mapstruct.BeanMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -27,9 +28,11 @@ public interface SavingsContributionMapper {
 
   List<SavingsContributionDto> toDtos(List<SavingsContribution> entities);
 
-  SavingsContributionDto toDto(SavingsGoalUpsertRequest request);
+  @Mapping(source = "user", target = "user")
+  SavingsContributionDto toDto(SavingsGoalUpsertRequest request, User user);
 
-  SavingsContributionDto toDto(SavingsGoalEditRequest request);
+  @Mapping(source = "user", target = "user")
+  SavingsContributionDto toDto(SavingsGoalEditRequest request, User user);
 
   @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
   @Mapping(target = "id", ignore = true)

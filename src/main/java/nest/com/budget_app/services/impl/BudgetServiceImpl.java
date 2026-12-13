@@ -41,9 +41,10 @@ public class BudgetServiceImpl implements BudgetService {
   private final TransactionService transactionService;
 
   @Override
-  public BudgetDto createBudget(BudgetDto budgetDto, User user) {
+  public BudgetDto createBudget(BudgetDto budgetDto) {
     Month month = DateUtil.getCurrentMonth();
     int year = DateUtil.getCurrentYear();
+    User user = budgetDto.getUser();
     log.info(
         "User {} is creating a budget for {} in {} cycle, and for amount of {}, on {} {}",
         user.getEmail(),
