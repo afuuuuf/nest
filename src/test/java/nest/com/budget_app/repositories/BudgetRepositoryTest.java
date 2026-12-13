@@ -1,22 +1,32 @@
 package nest.com.budget_app.repositories;
 
+import static nest.com.budget_app.constants.TestConstants.*;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.Instant;
 import java.time.Month;
-import java.util.Currency;
 import nest.com.budget_app.config.BaseTest;
 import nest.com.budget_app.entities.Budget;
 import nest.com.budget_app.entities.User;
 import nest.com.budget_app.enums.BudgetCycle;
 import nest.com.budget_app.enums.Category;
-import nest.com.budget_app.utils.DateUtil;
+import nest.com.budget_app.utils.MoneyUtil;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-class BudgetRepositoryIntegrationTest extends BaseTest {
+class BudgetRepositoryTest extends BaseTest {
 
   @Autowired private BudgetRepository budgetRepository;
   @Autowired private UserRepository userRepository;
+
+  @BeforeEach
+  void setup() {
+    userRepository.deleteAll();
+    budgetRepository.deleteAll();
+  }
 
   @Test
   void persistsBudgetAndScopesLookupsToOwnerAndActiveRecords() {
@@ -32,23 +42,23 @@ class BudgetRepositoryIntegrationTest extends BaseTest {
 
     Budget saved = budgetRepository.saveAndFlush(budget);
 
-    assertThat(
-            budgetRepository
-                .existsByCategoryAndCreatedMonthAndYearCreatedAndUser_IdAndDeletedAtIsNull(
-                    Category.GROCERIES, Month.DECEMBER, 2026, owner.getId()))
-        .isTrue();
-    assertThat(
-            budgetRepository.findByIdAndUser_IdAndDeletedAtIsNull(
-                saved.getId(), anotherUser.getId()))
-        .isEmpty();
-    assertThat(
-            budgetRepository
-                .findByYearCreatedAndCreatedMonthAndUser_IdAndDeletedAtIsNullOrderByCreatedAtAsc(
-                    2026, Month.DECEMBER, owner.getId()))
-        .extracting(Budget::getId)
-        .containsExactly(saved.getId());
-
-    saved.setDeletedAt(DateUtil.getCurrentTime().toLocalDateTime());
+    assertAll(() -> {
+      assertTrue(
+          budgetRepository
+              .existsByCategoryAndCreatedMonthAndYearCreatedAndUser_IdAndDeletedAtIsNull(
+                  Category.GROCERIES, Month.DECEMBER, 2026, owner.getId()));
+      assertThat(
+              budgetRepository.findByIdAndUser_IdAndDeletedAtIsNull(
+                  saved.getId(), anotherUser.getId()))
+          .isEmpty();
+      assertThat(
+              budgetRepository
+                  .findByYearCreatedAndCreatedMonthAndUser_IdAndDeletedAtIsNullOrderByCreatedAtAsc(
+                      2026, Month.DECEMBER, owner.getId()))
+          .extracting(Budget::getId)
+          .containsExactly(saved.getId());
+    });
+    saved.setDeletedAt(Instant.now());
     budgetRepository.saveAndFlush(saved);
     assertThat(budgetRepository.findByIdAndUser_IdAndDeletedAtIsNull(saved.getId(), owner.getId()))
         .isEmpty();
@@ -57,11 +67,11 @@ class BudgetRepositoryIntegrationTest extends BaseTest {
   private User saveUser(String email) {
     User user = new User();
     user.setEmail(email);
-    user.setPasswordHash("hashed-password");
+    user.setPasswordHash(DUMMY_HASH_PASSWORD);
     user.setUsername(email.substring(0, email.indexOf('@')));
-    user.setFirstName("Test");
-    user.setLastName("User");
-    user.setCurrency(Currency.getInstance("MYR"));
+    user.setFirstName(DUMMY_FIRST_NAME);
+    user.setLastName(DUMMY_LAST_NAME);
+    user.setCurrency(MoneyUtil.DEFAULT_CURRENCY);
     return userRepository.saveAndFlush(user);
   }
 }

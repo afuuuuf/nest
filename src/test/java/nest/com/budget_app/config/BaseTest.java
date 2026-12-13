@@ -1,24 +1,24 @@
-package nest.com.budget_app.support;
+package nest.com.budget_app.config;
 
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
+@Testcontainers
 @SpringBootTest
 @ActiveProfiles("test")
-public abstract class AbstractPostgresIntegrationTest {
+public abstract class BaseTest {
 
-  private static final PostgreSQLContainer POSTGRES =
+  @Container
+  static final PostgreSQLContainer POSTGRES =
       new PostgreSQLContainer("postgres:17-alpine")
           .withDatabaseName("budget_app_test")
           .withUsername("test")
           .withPassword("test");
-
-  static {
-    POSTGRES.start();
-  }
 
   @DynamicPropertySource
   static void configureDataSource(DynamicPropertyRegistry registry) {
@@ -26,6 +26,7 @@ public abstract class AbstractPostgresIntegrationTest {
     registry.add("spring.datasource.username", POSTGRES::getUsername);
     registry.add("spring.datasource.password", POSTGRES::getPassword);
     registry.add("spring.datasource.driver-class-name", POSTGRES::getDriverClassName);
+
     registry.add("spring.jpa.hibernate.ddl-auto", () -> "validate");
     registry.add("spring.flyway.enabled", () -> true);
     registry.add("jwt.secret", () -> "abcdefghijklmnopqrstuvwxyz0123456789");

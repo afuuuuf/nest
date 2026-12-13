@@ -1,13 +1,10 @@
 package nest.com.budget_app;
 
+import nest.com.budget_app.config.BaseTest;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ActiveProfiles;
 
-@ActiveProfiles("test")
-@SpringBootTest
-class BudgetAppApplicationTests {
+class BudgetAppApplicationTests extends BaseTest {
 
   @Test
-  void contextLoads() {}
+  void applicationContextLoadsAgainstMigratedPostgresDatabase() {}
 }
