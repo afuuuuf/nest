@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertAll;
 
 import java.util.UUID;
-import nest.com.budget_app.config.BaseTest;
+import nest.com.budget_app.configs.BaseTest;
 import nest.com.budget_app.dtos.TransactionFilter;
 import nest.com.budget_app.entities.Transaction;
 import nest.com.budget_app.entities.User;

@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.Month;
-import nest.com.budget_app.config.BaseTest;
+import nest.com.budget_app.configs.BaseTest;
 import nest.com.budget_app.constants.DateConstants;
 import nest.com.budget_app.entities.SavingsContribution;
 import nest.com.budget_app.entities.SavingsGoal;

@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-import nest.com.budget_app.config.BaseTest;
+import nest.com.budget_app.configs.BaseTest;
 import nest.com.budget_app.entities.User;
 import nest.com.budget_app.utils.MoneyUtil;
 import org.junit.jupiter.api.Test;

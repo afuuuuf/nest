@@ -9,7 +9,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
 import javax.crypto.spec.SecretKeySpec;
-import nest.com.budget_app.config.BaseTest;
+import nest.com.budget_app.configs.BaseTest;
 import nest.com.budget_app.dtos.TokenClaims;
 import nest.com.budget_app.enums.TokenType;
 import nest.com.budget_app.exceptions.UnauthorizedException;

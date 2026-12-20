@@ -12,7 +12,7 @@ import java.time.YearMonth;
 import java.time.ZoneOffset;
 import java.util.UUID;
 import java.util.function.Supplier;
-import nest.com.budget_app.config.BaseTest;
+import nest.com.budget_app.configs.BaseTest;
 import nest.com.budget_app.entities.Budget;
 import nest.com.budget_app.entities.SavingsContribution;
 import nest.com.budget_app.entities.SavingsGoal;

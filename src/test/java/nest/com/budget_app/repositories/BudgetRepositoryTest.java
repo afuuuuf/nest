@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Instant;
 import java.time.Month;
-import nest.com.budget_app.config.BaseTest;
+import nest.com.budget_app.configs.BaseTest;
 import nest.com.budget_app.entities.Budget;
 import nest.com.budget_app.entities.User;
 import nest.com.budget_app.enums.BudgetCycle;

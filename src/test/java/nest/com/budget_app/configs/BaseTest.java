@@ -1,4 +1,4 @@
-package nest.com.budget_app.config;
+package nest.com.budget_app.configs;
 
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
