@@ -15,6 +15,7 @@ import nest.com.budget_app.exceptions.ApiError;
 import nest.com.budget_app.exceptions.UnauthorizedException;
 import nest.com.budget_app.repositories.UserRepository;
 import nest.com.budget_app.services.JwtService;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -27,7 +28,6 @@ import tools.jackson.databind.json.JsonMapper;
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
-  private static final String AUTHORIZATION_HEADER = "Authorization";
   private static final String BEARER_HEADER = "Bearer ";
 
   private final JwtService jwtService;
@@ -39,7 +39,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
       HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
       throws ServletException, IOException {
 
-    String authorization = request.getHeader(AUTHORIZATION_HEADER);
+    String authorization = request.getHeader(HttpHeaders.AUTHORIZATION);
 
     if (authorization == null || !authorization.startsWith(BEARER_HEADER)) {
       filterChain.doFilter(request, response);

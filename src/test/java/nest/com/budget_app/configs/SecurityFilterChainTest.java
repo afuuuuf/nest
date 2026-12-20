@@ -164,7 +164,7 @@ class SecurityFilterChainTest {
                 options("/transactions")
                     .header(HttpHeaders.ORIGIN, ALLOWED_ORIGIN)
                     .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "DELETE")
-                    .header(HttpHeaders.ACCESS_CONTROL_REQUEST_HEADERS, "Authorization"))
+                    .header(HttpHeaders.ACCESS_CONTROL_REQUEST_HEADERS, HttpHeaders.AUTHORIZATION))
             .andReturn();
 
     var response = result.getResponse();
@@ -178,7 +178,7 @@ class SecurityFilterChainTest {
                 .contains("GET", "POST", "PUT", "DELETE", "OPTIONS"),
         () ->
             assertThat(response.getHeader(HttpHeaders.ACCESS_CONTROL_ALLOW_HEADERS))
-                .contains("Authorization"),
+                .contains(HttpHeaders.AUTHORIZATION),
         () -> assertEquals("3600", response.getHeader(HttpHeaders.ACCESS_CONTROL_MAX_AGE)));
     verifyNoInteractions(jwtService);
   }

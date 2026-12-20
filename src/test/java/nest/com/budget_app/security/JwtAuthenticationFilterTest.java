@@ -29,6 +29,7 @@ import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
@@ -83,7 +84,7 @@ class JwtAuthenticationFilterTest {
       strings = {"Basic dXNlcjpwYXNz", "bearer lowercase-scheme", "Bearer", "Token abc", ""})
   void aRequestWithoutABearerAuthorizationHeaderPassesStraightThrough(String header)
       throws Exception {
-    request.addHeader("Authorization", header);
+    request.addHeader(HttpHeaders.AUTHORIZATION, header);
 
     filter.doFilter(request, response, filterChain);
 
@@ -95,7 +96,7 @@ class JwtAuthenticationFilterTest {
       strings = {"/auth/login", "/auth/register", "/auth/refresh", "/auth/some/nested/path"})
   void authenticationEndpointsAreNeverFiltered(String path) throws Exception {
     request.setServletPath(path);
-    request.addHeader("Authorization", "Bearer not-even-a-real-token");
+    request.addHeader(HttpHeaders.AUTHORIZATION, "Bearer not-even-a-real-token");
 
     filter.doFilter(request, response, filterChain);
 
@@ -123,7 +124,7 @@ class JwtAuthenticationFilterTest {
   @Test
   void aValidAccessTokenAuthenticatesTheUserAndContinuesTheChain() throws Exception {
     User user = buildUser();
-    request.addHeader("Authorization", "Bearer " + TOKEN);
+    request.addHeader(HttpHeaders.AUTHORIZATION, "Bearer " + TOKEN);
     when(jwtService.decodeToken(TOKEN)).thenReturn(claimsOfType("access"));
     when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
 
@@ -150,7 +151,7 @@ class JwtAuthenticationFilterTest {
   @NullAndEmptySource
   @ValueSource(strings = {"refresh", "bearer"})
   void aTokenThatIsNotAnAccessTokenIsRejected(String type) throws Exception {
-    request.addHeader("Authorization", "Bearer " + TOKEN);
+    request.addHeader(HttpHeaders.AUTHORIZATION, "Bearer " + TOKEN);
     when(jwtService.decodeToken(TOKEN)).thenReturn(claimsOfType(type));
 
     filter.doFilter(request, response, filterChain);
@@ -161,7 +162,7 @@ class JwtAuthenticationFilterTest {
 
   @Test
   void anInvalidOrExpiredTokenIsRejectedWithTheReasonFromTheJwtService() throws Exception {
-    request.addHeader("Authorization", "Bearer " + TOKEN);
+    request.addHeader(HttpHeaders.AUTHORIZATION, "Bearer " + TOKEN);
     when(jwtService.decodeToken(TOKEN)).thenThrow(new UnauthorizedException(INVALID_TOKEN_MESSAGE));
 
     filter.doFilter(request, response, filterChain);
@@ -172,7 +173,7 @@ class JwtAuthenticationFilterTest {
 
   @Test
   void aBearerHeaderWithAnEmptyTokenIsRejected() throws Exception {
-    request.addHeader("Authorization", "Bearer ");
+    request.addHeader(HttpHeaders.AUTHORIZATION, "Bearer ");
     when(jwtService.decodeToken("")).thenThrow(new UnauthorizedException(INVALID_TOKEN_MESSAGE));
 
     filter.doFilter(request, response, filterChain);
@@ -182,7 +183,7 @@ class JwtAuthenticationFilterTest {
 
   @Test
   void aTokenOfAUserThatNoLongerExistsIsRejected() throws Exception {
-    request.addHeader("Authorization", "Bearer " + TOKEN);
+    request.addHeader(HttpHeaders.AUTHORIZATION, "Bearer " + TOKEN);
     when(jwtService.decodeToken(TOKEN)).thenReturn(claimsOfType("access"));
     when(userRepository.findById(USER_ID)).thenReturn(Optional.empty());
 
@@ -195,7 +196,7 @@ class JwtAuthenticationFilterTest {
   void aRejectedRequestClearsAnyAuthenticationAlreadyInTheContext() throws Exception {
     SecurityContextHolder.getContext()
         .setAuthentication(new TestingAuthenticationToken("someone", "secret", "ROLE_USER"));
-    request.addHeader("Authorization", "Bearer " + TOKEN);
+    request.addHeader(HttpHeaders.AUTHORIZATION, "Bearer " + TOKEN);
     when(jwtService.decodeToken(TOKEN)).thenThrow(new UnauthorizedException(INVALID_TOKEN_MESSAGE));
 
     filter.doFilter(request, response, filterChain);

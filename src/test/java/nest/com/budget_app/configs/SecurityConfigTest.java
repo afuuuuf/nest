@@ -7,6 +7,7 @@ import static org.mockito.Mockito.mock;
 import java.util.List;
 import nest.com.budget_app.security.JwtAuthenticationFilter;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -31,7 +32,8 @@ class SecurityConfigTest {
     assertThat(config.getAllowedOrigins()).containsExactly("http://localhost:5173");
     assertThat(config.getAllowedMethods())
         .containsExactly("GET", "POST", "PUT", "DELETE", "OPTIONS");
-    assertThat(config.getAllowedHeaders()).containsExactly("Authorization", "Content-Type");
+    assertThat(config.getAllowedHeaders())
+        .containsExactly(HttpHeaders.AUTHORIZATION, "Content-Type");
     assertEquals(3600L, config.getMaxAge());
     assertNull(config.getAllowCredentials());
   }
@@ -66,11 +68,11 @@ class SecurityConfigTest {
   @Test
   void corsConfiguration_ShouldOnlyAcceptTheListedHeaders() {
     CorsConfiguration config = corsConfiguration();
-    assertThat(config.checkHeaders(List.of("Authorization", "Content-Type")))
-        .containsExactly("Authorization", "Content-Type");
+    assertThat(config.checkHeaders(List.of(HttpHeaders.AUTHORIZATION, "Content-Type")))
+        .containsExactly(HttpHeaders.AUTHORIZATION, "Content-Type");
 
-    assertThat(config.checkHeaders(List.of("Authorization", "X-Custom-Header")))
-        .containsExactly("Authorization");
+    assertThat(config.checkHeaders(List.of(HttpHeaders.AUTHORIZATION, "X-Custom-Header")))
+        .containsExactly(HttpHeaders.AUTHORIZATION);
   }
 
   private UrlBasedCorsConfigurationSource corsSource() {
