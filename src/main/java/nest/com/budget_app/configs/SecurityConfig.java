@@ -26,7 +26,7 @@ public class SecurityConfig {
   private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
   @Bean
-  public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+  public SecurityFilterChain securityFilterChain(HttpSecurity http) {
 
     return http.cors(Customizer.withDefaults()) // uses the CorsConfigurationSource bean below
         .csrf(AbstractHttpConfigurer::disable)
@@ -49,7 +49,7 @@ public class SecurityConfig {
             HttpMethod.PUT.name(),
             HttpMethod.DELETE.name(),
             HttpMethod.OPTIONS.name()));
-    config.setAllowedHeaders(List.of(HttpHeaders.AUTHORIZATION, "Content-Type"));
+    config.setAllowedHeaders(List.of(HttpHeaders.AUTHORIZATION, HttpHeaders.CONTENT_TYPE));
     config.setMaxAge(3600L);
 
     UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

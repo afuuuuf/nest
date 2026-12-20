@@ -38,7 +38,7 @@ class SecurityConfigTest {
             HttpMethod.DELETE.name(),
             HttpMethod.OPTIONS.name());
     assertThat(config.getAllowedHeaders())
-        .containsExactly(HttpHeaders.AUTHORIZATION, "Content-Type");
+        .containsExactly(HttpHeaders.AUTHORIZATION, HttpHeaders.CONTENT_TYPE);
     assertEquals(3600L, config.getMaxAge());
     assertNull(config.getAllowCredentials());
   }
@@ -73,8 +73,8 @@ class SecurityConfigTest {
   @Test
   void corsConfiguration_ShouldOnlyAcceptTheListedHeaders() {
     CorsConfiguration config = corsConfiguration();
-    assertThat(config.checkHeaders(List.of(HttpHeaders.AUTHORIZATION, "Content-Type")))
-        .containsExactly(HttpHeaders.AUTHORIZATION, "Content-Type");
+    assertThat(config.checkHeaders(List.of(HttpHeaders.AUTHORIZATION, HttpHeaders.CONTENT_TYPE)))
+        .containsExactly(HttpHeaders.AUTHORIZATION, HttpHeaders.CONTENT_TYPE);
 
     assertThat(config.checkHeaders(List.of(HttpHeaders.AUTHORIZATION, "X-Custom-Header")))
         .containsExactly(HttpHeaders.AUTHORIZATION);
