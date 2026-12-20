@@ -25,6 +25,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
@@ -163,7 +164,7 @@ class SecurityFilterChainTest {
             .perform(
                 options("/transactions")
                     .header(HttpHeaders.ORIGIN, ALLOWED_ORIGIN)
-                    .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "DELETE")
+                    .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, HttpMethod.DELETE.name())
                     .header(HttpHeaders.ACCESS_CONTROL_REQUEST_HEADERS, HttpHeaders.AUTHORIZATION))
             .andReturn();
 
@@ -175,7 +176,12 @@ class SecurityFilterChainTest {
                 ALLOWED_ORIGIN, response.getHeader(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN)),
         () ->
             assertThat(response.getHeader(HttpHeaders.ACCESS_CONTROL_ALLOW_METHODS))
-                .contains("GET", "POST", "PUT", "DELETE", "OPTIONS"),
+                .contains(
+                    HttpMethod.GET.name(),
+                    HttpMethod.POST.name(),
+                    HttpMethod.PUT.name(),
+                    HttpMethod.DELETE.name(),
+                    HttpMethod.OPTIONS.name()),
         () ->
             assertThat(response.getHeader(HttpHeaders.ACCESS_CONTROL_ALLOW_HEADERS))
                 .contains(HttpHeaders.AUTHORIZATION),
@@ -190,7 +196,7 @@ class SecurityFilterChainTest {
             .perform(
                 options("/transactions")
                     .header(HttpHeaders.ORIGIN, BLOCKED_ORIGIN)
-                    .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "GET"))
+                    .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, HttpMethod.GET.name()))
             .andReturn();
 
     assertAll(
@@ -205,7 +211,7 @@ class SecurityFilterChainTest {
             .perform(
                 options("/transactions")
                     .header(HttpHeaders.ORIGIN, ALLOWED_ORIGIN)
-                    .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "PATCH"))
+                    .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, HttpMethod.PATCH.name()))
             .andReturn();
 
     assertEquals(HttpStatus.FORBIDDEN.value(), result.getResponse().getStatus());

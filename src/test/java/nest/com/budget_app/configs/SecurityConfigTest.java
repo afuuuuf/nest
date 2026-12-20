@@ -31,7 +31,12 @@ class SecurityConfigTest {
 
     assertThat(config.getAllowedOrigins()).containsExactly("http://localhost:5173");
     assertThat(config.getAllowedMethods())
-        .containsExactly("GET", "POST", "PUT", "DELETE", "OPTIONS");
+        .containsExactly(
+            HttpMethod.GET.name(),
+            HttpMethod.POST.name(),
+            HttpMethod.PUT.name(),
+            HttpMethod.DELETE.name(),
+            HttpMethod.OPTIONS.name());
     assertThat(config.getAllowedHeaders())
         .containsExactly(HttpHeaders.AUTHORIZATION, "Content-Type");
     assertEquals(3600L, config.getMaxAge());

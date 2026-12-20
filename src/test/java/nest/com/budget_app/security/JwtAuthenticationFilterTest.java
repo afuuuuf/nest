@@ -30,6 +30,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
@@ -59,7 +60,7 @@ class JwtAuthenticationFilterTest {
   @BeforeEach
   void setUp() {
     filter = new JwtAuthenticationFilter(jwtService, userRepository, jsonMapper);
-    request = new MockHttpServletRequest("GET", "/transactions");
+    request = new MockHttpServletRequest(HttpMethod.GET.name(), "/transactions");
     request.setServletPath("/transactions");
     response = new MockHttpServletResponse();
     SecurityContextHolder.clearContext();
