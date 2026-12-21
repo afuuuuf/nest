@@ -50,7 +50,8 @@ class SavingControllerTest extends BaseControllerTest {
   private static final String SAVINGS_ENDPOINT_WITH_ID_DETAIL = SAVINGS_ENDPOINT + "/";
   private static final String SUMMARY_SUFFIX = "/summary";
   private static final String SAVINGS_CONTRIBUTION_ENDPOINT = "/contributions";
-  private static final String SAVINGS_CONTRIBUTION_ENDPOINT_WITH_ID_DETAIL = SAVINGS_CONTRIBUTION_ENDPOINT + "/";
+  private static final String SAVINGS_CONTRIBUTION_ENDPOINT_WITH_ID_DETAIL =
+      SAVINGS_CONTRIBUTION_ENDPOINT + "/";
   private static final UUID CONTRIBUTION_ID =
       UUID.fromString("0190a1b2-0000-7000-8000-000000000003");
   private static final LocalDate TARGET_DATE = LocalDate.of(2099, 12, 31);
