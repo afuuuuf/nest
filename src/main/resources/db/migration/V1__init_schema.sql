@@ -1,4 +1,3 @@
-
 -- ─── users ──────────────────────────────────────────────────────────────────
 CREATE TABLE users (
     id            UUID      NOT NULL,
@@ -7,8 +6,9 @@ CREATE TABLE users (
     username      VARCHAR   NOT NULL,
     first_name    VARCHAR   NOT NULL,
     last_name     VARCHAR   NOT NULL,
-    created_at    TIMESTAMP NOT NULL,
-    updated_at    TIMESTAMP,
+    currency      VARCHAR(50) DEFAULT 'MYR',
+    created_at    TIMESTAMPTZ NOT NULL,
+    updated_at    TIMESTAMPTZ,
     CONSTRAINT users_pkey PRIMARY KEY (id),
     CONSTRAINT users_email_key UNIQUE (email)
 );
@@ -19,28 +19,33 @@ CREATE TABLE budgets (
     user_id       UUID        NOT NULL,
     amount        BIGINT      NOT NULL,
     category      VARCHAR(20) NOT NULL,
-    created_at    TIMESTAMP   NOT NULL,
+    budget_cycle  VARCHAR(10) DEFAULT 'MONTHLY',
+    created_at    TIMESTAMPTZ   NOT NULL,
     created_month VARCHAR     NOT NULL,
-    updated_at    TIMESTAMP,
-    deleted_at    TIMESTAMP,
+    year_created  INTEGER     NOT NULL,
+    updated_at    TIMESTAMPTZ,
+    deleted_at    TIMESTAMPTZ,
     CONSTRAINT budgets_pkey PRIMARY KEY (id),
     CONSTRAINT budgets_user_id_fkey FOREIGN KEY (user_id)
         REFERENCES users (id) ON DELETE CASCADE
 );
 
 CREATE INDEX ix_budgets_category ON budgets (category);
+CREATE UNIQUE INDEX uq_budget_user_category_period
+    ON budgets (user_id, category, year_created, created_month)
+    WHERE deleted_at IS NULL;
 
 -- ─── transactions ───────────────────────────────────────────────────────────
 CREATE TABLE transactions (
     id               UUID        NOT NULL,
     user_id          UUID        NOT NULL,
-    description      VARCHAR     NOT NULL,
+    description      VARCHAR,
     amount           BIGINT      NOT NULL,
     category         VARCHAR(20) NOT NULL,
     transaction_flow VARCHAR(20) NOT NULL,
-    created_at       TIMESTAMP   NOT NULL,
-    updated_at       TIMESTAMP,
-    deleted_at       TIMESTAMP,
+    created_at       TIMESTAMPTZ   NOT NULL,
+    updated_at       TIMESTAMPTZ,
+    deleted_at       TIMESTAMPTZ,
     CONSTRAINT transactions_pkey PRIMARY KEY (id),
     CONSTRAINT transactions_user_id_fkey FOREIGN KEY (user_id)
         REFERENCES users (id) ON DELETE CASCADE
@@ -80,6 +85,7 @@ CREATE TABLE savings_contributions (
     contributed_by VARCHAR(255),
     note           VARCHAR(255),
     created_at     TIMESTAMPTZ  NOT NULL DEFAULT now(),
+    updated_at     TIMESTAMPTZ  NOT NULL DEFAULT now(),
     CONSTRAINT savings_contributions_pkey PRIMARY KEY (id),
     CONSTRAINT savings_contributions_goal_id_fkey FOREIGN KEY (goal_id)
         REFERENCES savings_goals (id) ON DELETE CASCADE,
