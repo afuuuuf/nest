@@ -17,6 +17,7 @@ class UtilityClassesTest {
   @ValueSource(
       classes = {
         DateUtil.class,
+        JsonUtil.class,
         MoneyUtil.class,
         PasswordUtil.class,
         StringUtils.class,
