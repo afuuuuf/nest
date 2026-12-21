@@ -6,13 +6,12 @@ server:
 spring:
   application:
     name: budget-app
-  profiles:
-    active:
-      - local
   datasource:
-    url: jdbc:postgresql://localhost:5433/budget-app-springboot
-    username: postgres
-    password: postgres
+    url: ${POSTGRES_URL}
+    username: ${POSTGRES_USERNAME}
+    password: ${POSTGRES_PASSWORD}
+    hikari:
+      maximum-pool-size: 5
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
