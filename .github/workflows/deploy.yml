@@ -54,7 +54,7 @@ jobs:
       - name: Smoke test
         run: |
           for i in {1..10}; do
-            curl --fail --silent https://YOUR_DOMAIN/actuator/health && exit 0
+            curl --fail --silent https://nest-0y6t.onrender.com/actuator/health && exit 0
             sleep 6
           done
           echo "Health check failed" && exit 1
