@@ -1,8 +1,6 @@
 package nest.com.budget_app.utils;
 
-import java.time.Month;
 import lombok.experimental.UtilityClass;
-import nest.com.budget_app.serializers.MonthNameSerializer;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
@@ -10,7 +8,6 @@ import tools.jackson.databind.MapperFeature;
 import tools.jackson.databind.PropertyNamingStrategies;
 import tools.jackson.databind.cfg.DateTimeFeature;
 import tools.jackson.databind.json.JsonMapper;
-import tools.jackson.databind.module.SimpleModule;
 
 /** JSON helpers, configured the same way as {@code spring.jackson} in application.yaml. */
 @UtilityClass
@@ -23,7 +20,6 @@ public class JsonUtil {
           .disable(MapperFeature.ALLOW_COERCION_OF_SCALARS)
           .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
           .disable(DeserializationFeature.ACCEPT_FLOAT_AS_INT)
-          .addModule(new SimpleModule().addSerializer(Month.class, new MonthNameSerializer()))
           .build();
 
   public static JsonMapper getMapper() {
