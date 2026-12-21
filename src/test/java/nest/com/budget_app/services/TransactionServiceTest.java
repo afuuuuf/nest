@@ -78,7 +78,7 @@ class TransactionServiceTest extends BaseServiceTest {
 
     assertThat(result.getContent())
         .hasSize(1)
-        .allSatisfy(transaction -> assertThat(transaction.getTransactionFlow()).isEqualTo(EXPENSE));
+        .allSatisfy(transaction -> assertEquals(EXPENSE, transaction.getTransactionFlow()));
   }
 
   @Test
@@ -92,7 +92,7 @@ class TransactionServiceTest extends BaseServiceTest {
 
     assertThat(result.getContent())
         .hasSize(1)
-        .allSatisfy(transaction -> assertThat(transaction.getCategory()).isEqualTo(FOOD));
+        .allSatisfy(transaction -> assertEquals(FOOD, transaction.getCategory()));
   }
 
   @Test
@@ -488,8 +488,8 @@ class TransactionServiceTest extends BaseServiceTest {
     assertThat(result)
         .singleElement()
         .satisfies(spending -> {
-          assertThat(spending.getCategory()).isEqualTo(FOOD);
-          assertThat(spending.getTotal()).isEqualTo(1_000L);
+          assertEquals(FOOD, spending.getCategory());
+          assertEquals(1_000L, spending.getTotal());
         });
   }
 
@@ -507,7 +507,7 @@ class TransactionServiceTest extends BaseServiceTest {
 
     assertThat(result)
         .singleElement()
-        .satisfies(spending -> assertThat(spending.getTotal()).isEqualTo(1_000L));
+        .satisfies(spending -> assertEquals(1_000L, spending.getTotal()));
   }
 
   // ───────── calculations ─────────

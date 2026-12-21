@@ -3,6 +3,7 @@ package nest.com.budget_app.repositories;
 import static nest.com.budget_app.constants.TestConstants.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.UUID;
 import nest.com.budget_app.configs.BaseTest;
@@ -62,10 +63,10 @@ class TransactionRepositoryTest extends BaseTest {
     createTransactionEntity(
         other, 50_000L, TransactionFlow.INCOME, Category.SALARY, "Other salary");
 
-    assertThat(transactionRepository.sumAllByFlow(TransactionFlow.INCOME, owner.getId()))
-        .isEqualTo(10_000L);
-    assertThat(transactionRepository.sumAllByFlow(TransactionFlow.EXPENSE, owner.getId()))
-        .isEqualTo(2_500L);
+    assertEquals(
+        10_000L, transactionRepository.sumAllByFlow(TransactionFlow.INCOME, owner.getId()));
+    assertEquals(
+        2_500L, transactionRepository.sumAllByFlow(TransactionFlow.EXPENSE, owner.getId()));
     assertThat(transactionRepository.sumAllByFlow(TransactionFlow.INCOME, UUID.randomUUID()))
         .isZero();
   }
@@ -91,7 +92,7 @@ class TransactionRepositoryTest extends BaseTest {
 
     assertAll(() -> {
       assertThat(results.getContent()).hasSize(1);
-      assertThat(results.getContent().getFirst().getDescription()).isEqualTo("Lunch at cafe");
+      assertEquals("Lunch at cafe", results.getContent().getFirst().getDescription());
     });
   }
 

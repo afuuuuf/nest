@@ -2,11 +2,7 @@ package nest.com.budget_app.security;
 
 import static nest.com.budget_app.constants.TestConstants.BEARER_PREFIX;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertAll;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -134,7 +130,7 @@ class JwtAuthenticationFilterTest {
 
     Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
     assertAll(
-        () -> assertThat(authentication).isNotNull(),
+        () -> assertNotNull(authentication),
         () -> assertSame(user, authentication.getPrincipal()),
         () -> assertNull(authentication.getCredentials()),
         () -> assertTrue(authentication.isAuthenticated()),
