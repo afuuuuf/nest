@@ -47,7 +47,7 @@ abstract class BaseServiceTest extends BaseTest {
   @Autowired protected TransactionTemplate transactionTemplate;
 
   @BeforeEach
-  void cleanDatabase() {
+  protected void cleanDatabase() {
     jdbcTemplate.execute("TRUNCATE TABLE users CASCADE");
   }
 
@@ -63,17 +63,6 @@ abstract class BaseServiceTest extends BaseTest {
 
   protected User saveUser() {
     return saveUserWithEmail(UUID.randomUUID() + "@example.com");
-  }
-
-  private User saveUserWithEmail(String email) {
-    User user = new User();
-    user.setEmail(email);
-    user.setPasswordHash(DUMMY_HASH_PASSWORD);
-    user.setUsername(DUMMY_USERNAME);
-    user.setFirstName(DUMMY_FIRST_NAME);
-    user.setLastName(DUMMY_LAST_NAME);
-    user.setCurrency(MoneyUtil.DEFAULT_CURRENCY);
-    return userRepository.save(user);
   }
 
   // ───────── transactions ─────────
@@ -165,6 +154,19 @@ abstract class BaseServiceTest extends BaseTest {
 
   protected void backdateGoal(UUID goalId, Instant createdAt) {
     setCreatedAt("savings_goals", goalId, createdAt);
+  }
+
+  // ───────── private helpers ─────────
+
+  private User saveUserWithEmail(String email) {
+    User user = new User();
+    user.setEmail(email);
+    user.setPasswordHash(DUMMY_HASH_PASSWORD);
+    user.setUsername(DUMMY_USERNAME);
+    user.setFirstName(DUMMY_FIRST_NAME);
+    user.setLastName(DUMMY_LAST_NAME);
+    user.setCurrency(MoneyUtil.DEFAULT_CURRENCY);
+    return userRepository.save(user);
   }
 
   private void setCreatedAt(String table, UUID id, Instant createdAt) {

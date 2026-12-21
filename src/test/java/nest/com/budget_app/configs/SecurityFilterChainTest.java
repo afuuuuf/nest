@@ -1,5 +1,6 @@
 package nest.com.budget_app.configs;
 
+import static nest.com.budget_app.constants.TestConstants.BEARER_PREFIX;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -18,6 +19,7 @@ import nest.com.budget_app.exceptions.UnauthorizedException;
 import nest.com.budget_app.repositories.UserRepository;
 import nest.com.budget_app.security.JwtAuthenticationFilter;
 import nest.com.budget_app.services.JwtService;
+import nest.com.budget_app.utils.JsonUtil;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,7 +41,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
-import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Runs real requests through the {@link SecurityConfig} filter chain, with the JWT service and the
@@ -107,7 +108,9 @@ class SecurityFilterChainTest {
 
     MvcResult result =
         mockMvc
-            .perform(get("/transactions").header(HttpHeaders.AUTHORIZATION, "Bearer good-token"))
+            .perform(
+                get("/transactions")
+                    .header(HttpHeaders.AUTHORIZATION, BEARER_PREFIX + "good-token"))
             .andReturn();
 
     assertAll(
@@ -123,7 +126,8 @@ class SecurityFilterChainTest {
 
     MvcResult result =
         mockMvc
-            .perform(get("/transactions").header(HttpHeaders.AUTHORIZATION, "Bearer bad-token"))
+            .perform(
+                get("/transactions").header(HttpHeaders.AUTHORIZATION, BEARER_PREFIX + "bad-token"))
             .andReturn();
 
     assertAll(
@@ -143,7 +147,9 @@ class SecurityFilterChainTest {
 
     MvcResult result =
         mockMvc
-            .perform(get("/transactions").header(HttpHeaders.AUTHORIZATION, "Bearer refresh-token"))
+            .perform(
+                get("/transactions")
+                    .header(HttpHeaders.AUTHORIZATION, BEARER_PREFIX + "refresh-token"))
             .andReturn();
 
     assertAll(
@@ -244,7 +250,7 @@ class SecurityFilterChainTest {
     @Bean
     JwtAuthenticationFilter jwtAuthenticationFilter(
         JwtService jwtService, UserRepository userRepository) {
-      return new JwtAuthenticationFilter(jwtService, userRepository, JsonMapper.builder().build());
+      return new JwtAuthenticationFilter(jwtService, userRepository, JsonUtil.getMapper());
     }
 
     @Bean

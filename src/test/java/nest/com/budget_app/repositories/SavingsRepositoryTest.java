@@ -15,6 +15,7 @@ import nest.com.budget_app.entities.SavingsGoal;
 import nest.com.budget_app.entities.User;
 import nest.com.budget_app.enums.SavingGoalStatus;
 import nest.com.budget_app.utils.MoneyUtil;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -27,6 +28,11 @@ class SavingsRepositoryTest extends BaseTest {
   @Autowired private SavingsGoalRepository savingsGoalRepository;
   @Autowired private SavingsContributionRepository contributionRepository;
   @Autowired private UserRepository userRepository;
+
+  @BeforeEach
+  void setup() {
+    userRepository.deleteAll();
+  }
 
   @Test
   void getSavingsGoalEntityForDeletedAtNull() {

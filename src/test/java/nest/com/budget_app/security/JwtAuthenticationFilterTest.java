@@ -1,5 +1,6 @@
 package nest.com.budget_app.security;
 
+import static nest.com.budget_app.constants.TestConstants.BEARER_PREFIX;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -11,6 +12,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import jakarta.servlet.FilterChain;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
@@ -20,6 +22,7 @@ import nest.com.budget_app.exceptions.ApiError;
 import nest.com.budget_app.exceptions.UnauthorizedException;
 import nest.com.budget_app.repositories.UserRepository;
 import nest.com.budget_app.services.JwtService;
+import nest.com.budget_app.utils.JsonUtil;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -31,6 +34,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
@@ -38,7 +42,6 @@ import org.springframework.security.authentication.TestingAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
-import tools.jackson.databind.json.JsonMapper;
 
 @ExtendWith(MockitoExtension.class)
 class JwtAuthenticationFilterTest {
@@ -46,8 +49,6 @@ class JwtAuthenticationFilterTest {
   private static final UUID USER_ID = UUID.randomUUID();
   private static final String TOKEN = "header.payload.signature";
   private static final String INVALID_TOKEN_MESSAGE = "Invalid or expired token.";
-
-  private final JsonMapper jsonMapper = JsonMapper.builder().build();
 
   @Mock private JwtService jwtService;
   @Mock private UserRepository userRepository;
@@ -59,7 +60,7 @@ class JwtAuthenticationFilterTest {
 
   @BeforeEach
   void setUp() {
-    filter = new JwtAuthenticationFilter(jwtService, userRepository, jsonMapper);
+    filter = new JwtAuthenticationFilter(jwtService, userRepository, JsonUtil.getMapper());
     request = new MockHttpServletRequest(HttpMethod.GET.name(), "/transactions");
     request.setServletPath("/transactions");
     response = new MockHttpServletResponse();
@@ -97,7 +98,7 @@ class JwtAuthenticationFilterTest {
       strings = {"/auth/login", "/auth/register", "/auth/refresh", "/auth/some/nested/path"})
   void authenticationEndpointsAreNeverFiltered(String path) throws Exception {
     request.setServletPath(path);
-    request.addHeader(HttpHeaders.AUTHORIZATION, "Bearer not-even-a-real-token");
+    request.addHeader(HttpHeaders.AUTHORIZATION, BEARER_PREFIX + "not-even-a-real-token");
 
     filter.doFilter(request, response, filterChain);
 
@@ -125,7 +126,7 @@ class JwtAuthenticationFilterTest {
   @Test
   void aValidAccessTokenAuthenticatesTheUserAndContinuesTheChain() throws Exception {
     User user = buildUser();
-    request.addHeader(HttpHeaders.AUTHORIZATION, "Bearer " + TOKEN);
+    request.addHeader(HttpHeaders.AUTHORIZATION, BEARER_PREFIX + TOKEN);
     when(jwtService.decodeToken(TOKEN)).thenReturn(claimsOfType("access"));
     when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
 
@@ -141,7 +142,7 @@ class JwtAuthenticationFilterTest {
             assertThat(authentication.getAuthorities())
                 .extracting(GrantedAuthority::getAuthority)
                 .containsExactly("ROLE_USER"),
-        () -> assertEquals(200, response.getStatus()),
+        () -> assertEquals(HttpStatus.OK.value(), response.getStatus()),
         () -> assertThat(response.getContentAsString()).isEmpty());
     verify(filterChain).doFilter(request, response);
   }
@@ -152,7 +153,7 @@ class JwtAuthenticationFilterTest {
   @NullAndEmptySource
   @ValueSource(strings = {"refresh", "bearer"})
   void aTokenThatIsNotAnAccessTokenIsRejected(String type) throws Exception {
-    request.addHeader(HttpHeaders.AUTHORIZATION, "Bearer " + TOKEN);
+    request.addHeader(HttpHeaders.AUTHORIZATION, BEARER_PREFIX + TOKEN);
     when(jwtService.decodeToken(TOKEN)).thenReturn(claimsOfType(type));
 
     filter.doFilter(request, response, filterChain);
@@ -163,7 +164,7 @@ class JwtAuthenticationFilterTest {
 
   @Test
   void anInvalidOrExpiredTokenIsRejectedWithTheReasonFromTheJwtService() throws Exception {
-    request.addHeader(HttpHeaders.AUTHORIZATION, "Bearer " + TOKEN);
+    request.addHeader(HttpHeaders.AUTHORIZATION, BEARER_PREFIX + TOKEN);
     when(jwtService.decodeToken(TOKEN)).thenThrow(new UnauthorizedException(INVALID_TOKEN_MESSAGE));
 
     filter.doFilter(request, response, filterChain);
@@ -174,7 +175,7 @@ class JwtAuthenticationFilterTest {
 
   @Test
   void aBearerHeaderWithAnEmptyTokenIsRejected() throws Exception {
-    request.addHeader(HttpHeaders.AUTHORIZATION, "Bearer ");
+    request.addHeader(HttpHeaders.AUTHORIZATION, BEARER_PREFIX);
     when(jwtService.decodeToken("")).thenThrow(new UnauthorizedException(INVALID_TOKEN_MESSAGE));
 
     filter.doFilter(request, response, filterChain);
@@ -184,7 +185,7 @@ class JwtAuthenticationFilterTest {
 
   @Test
   void aTokenOfAUserThatNoLongerExistsIsRejected() throws Exception {
-    request.addHeader(HttpHeaders.AUTHORIZATION, "Bearer " + TOKEN);
+    request.addHeader(HttpHeaders.AUTHORIZATION, BEARER_PREFIX + TOKEN);
     when(jwtService.decodeToken(TOKEN)).thenReturn(claimsOfType("access"));
     when(userRepository.findById(USER_ID)).thenReturn(Optional.empty());
 
@@ -197,7 +198,7 @@ class JwtAuthenticationFilterTest {
   void aRejectedRequestClearsAnyAuthenticationAlreadyInTheContext() throws Exception {
     SecurityContextHolder.getContext()
         .setAuthentication(new TestingAuthenticationToken("someone", "secret", "ROLE_USER"));
-    request.addHeader(HttpHeaders.AUTHORIZATION, "Bearer " + TOKEN);
+    request.addHeader(HttpHeaders.AUTHORIZATION, BEARER_PREFIX + TOKEN);
     when(jwtService.decodeToken(TOKEN)).thenThrow(new UnauthorizedException(INVALID_TOKEN_MESSAGE));
 
     filter.doFilter(request, response, filterChain);
@@ -212,19 +213,16 @@ class JwtAuthenticationFilterTest {
     verifyNoInteractions(jwtService, userRepository);
     assertAll(
         () -> assertNull(SecurityContextHolder.getContext().getAuthentication()),
-        () -> assertEquals(200, response.getStatus()),
+        () -> assertEquals(HttpStatus.OK.value(), response.getStatus()),
         () -> assertThat(response.getContentAsString()).isEmpty());
   }
 
   private void assertUnauthorized(String message) {
     assertAll(
-        () -> assertEquals(401, response.getStatus()),
+        () -> assertEquals(HttpStatus.UNAUTHORIZED.value(), response.getStatus()),
         () -> assertThat(response.getContentType()).startsWith(MediaType.APPLICATION_JSON_VALUE),
-        () -> assertEquals("UTF-8", response.getCharacterEncoding()),
-        () ->
-            assertEquals(
-                jsonMapper.writeValueAsString(new ApiError(message)),
-                response.getContentAsString()),
+        () -> assertEquals(StandardCharsets.UTF_8.name(), response.getCharacterEncoding()),
+        () -> assertEquals(JsonUtil.toJson(new ApiError(message)), response.getContentAsString()),
         () -> assertNull(SecurityContextHolder.getContext().getAuthentication()));
     verifyNoInteractions(filterChain);
   }
