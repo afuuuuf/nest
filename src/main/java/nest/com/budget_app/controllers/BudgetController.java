@@ -37,7 +37,7 @@ public class BudgetController {
       @AuthenticationPrincipal User user, @Valid @RequestBody BudgetUpsertRequest request) {
     return Optional.of(request)
         .map(r -> budgetMapper.toDto(r, user))
-        .map(dto -> budgetService.createBudget(dto))
+        .map(budgetService::createBudget)
         .map(budgetMapper::toResp)
         .orElseThrow();
   }
