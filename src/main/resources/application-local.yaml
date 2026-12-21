@@ -4,4 +4,4 @@ spring:
   datasource:
     url: jdbc:postgresql://localhost:5433/budget-app-springboot
     username: postgres
-    password: postgres
+    password: ${POSTGRES_PASSWORD:postgres}
