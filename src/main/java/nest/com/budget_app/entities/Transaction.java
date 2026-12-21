@@ -1,7 +1,7 @@
 package nest.com.budget_app.entities;
 
 import jakarta.persistence.*;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.UUID;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -44,5 +44,5 @@ public class Transaction extends BaseEntity {
   @Column(nullable = false, length = 20)
   private TransactionFlow transactionFlow;
 
-  private LocalDateTime deletedAt;
+  private Instant deletedAt;
 }

@@ -21,4 +21,5 @@ public class TransactionDto {
   private TransactionFlow transactionFlow;
   private Instant createdAt;
   private Instant updatedAt;
+  private Instant deletedAt;
 }

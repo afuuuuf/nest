@@ -108,9 +108,9 @@ public class SavingsServiceImpl implements SavingsService {
   }
 
   @Override
-  public ContributionResult createContribution(UUID goalId, User user, SavingsContributionDto dto) {
+  public ContributionResult createContribution(UUID goalId, SavingsContributionDto dto) {
+    User user = dto.getUser();
     SavingsGoal goal = getSavingsGoalByIdAndUserId(goalId, user.getId());
-
     SavingsContribution contribution = new SavingsContribution();
     contribution.setGoal(goal);
     contribution.setUser(user);
@@ -126,11 +126,12 @@ public class SavingsServiceImpl implements SavingsService {
 
   @Override
   public ContributionResult updateContribution(
-      UUID goalId, UUID contributionId, UUID userId, SavingsContributionDto changes) {
+      UUID goalId, UUID contributionId, SavingsContributionDto dto) {
+    UUID userId = dto.getUser().getId();
     SavingsGoal goal = getSavingsGoalByIdAndUserId(goalId, userId);
     SavingsContribution contribution = getSavingsContributionByIdAndGoalId(contributionId, goalId);
 
-    savingsContributionMapper.updateEntity(changes, contribution);
+    savingsContributionMapper.updateEntity(dto, contribution);
     SavingsContribution saved = savingsContributionRepository.save(contribution);
 
     return new ContributionResult(

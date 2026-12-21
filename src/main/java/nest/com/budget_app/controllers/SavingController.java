@@ -93,8 +93,8 @@ public class SavingController {
       @PathVariable UUID id,
       @Valid @RequestBody SavingsGoalUpsertRequest request) {
     return Optional.of(request)
-        .map(savingsContributionMapper::toDto)
-        .map(dto -> savingsService.createContribution(id, user, dto))
+        .map(r -> savingsContributionMapper.toDto(r, user))
+        .map(dto -> savingsService.createContribution(id, dto))
         .map(savingsContributionMapper::toResultResp)
         .orElseThrow();
   }
@@ -116,9 +116,8 @@ public class SavingController {
       @PathVariable UUID contributionId,
       @Valid @RequestBody SavingsGoalEditRequest request) {
     return Optional.of(request)
-        .map(savingsContributionMapper::toDto)
-        .map(
-            changes -> savingsService.updateContribution(id, contributionId, user.getId(), changes))
+        .map(r -> savingsContributionMapper.toDto(r, user))
+        .map(dto -> savingsService.updateContribution(id, contributionId, dto))
         .map(savingsContributionMapper::toResultResp)
         .orElseThrow();
   }

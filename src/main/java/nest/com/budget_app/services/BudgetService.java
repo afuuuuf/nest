@@ -6,10 +6,9 @@ import java.util.List;
 import java.util.UUID;
 import nest.com.budget_app.dtos.BudgetDto;
 import nest.com.budget_app.dtos.BudgetSummaryDto;
-import nest.com.budget_app.entities.User;
 
 public interface BudgetService {
-  BudgetDto createBudget(BudgetDto budgetDto, User user);
+  BudgetDto createBudget(BudgetDto budgetDto);
 
   BudgetDto editBudget(BudgetDto budgetDto);
 

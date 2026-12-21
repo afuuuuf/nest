@@ -17,7 +17,6 @@ import nest.com.budget_app.entities.Budget;
 import nest.com.budget_app.entities.User;
 import nest.com.budget_app.enums.Category;
 import nest.com.budget_app.exceptions.NotFoundException;
-import nest.com.budget_app.exceptions.UnprocessableException;
 import nest.com.budget_app.exceptions.UnsupportedActionException;
 import nest.com.budget_app.mappers.BudgetMapper;
 import nest.com.budget_app.repositories.BudgetRepository;
@@ -42,9 +41,10 @@ public class BudgetServiceImpl implements BudgetService {
   private final TransactionService transactionService;
 
   @Override
-  public BudgetDto createBudget(BudgetDto budgetDto, User user) {
+  public BudgetDto createBudget(BudgetDto budgetDto) {
     Month month = DateUtil.getCurrentMonth();
     int year = DateUtil.getCurrentYear();
+    User user = budgetDto.getUser();
     log.info(
         "User {} is creating a budget for {} in {} cycle, and for amount of {}, on {} {}",
         user.getEmail(),
@@ -73,7 +73,7 @@ public class BudgetServiceImpl implements BudgetService {
     Budget budget = getBudgetEntityByIdAndUserId(budgetDto.getId(), userId);
 
     if (budget.getCategory() != budgetDto.getCategory()) {
-      throw new UnprocessableException(CATEGORY_LOCKED_MSG);
+      throw new UnsupportedActionException(CATEGORY_LOCKED_MSG);
     }
 
     Month month = Optional.ofNullable(budgetDto.getCreatedMonth()).orElse(budget.getCreatedMonth());
