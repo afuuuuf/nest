@@ -5,3 +5,7 @@ spring:
     url: jdbc:postgresql://localhost:5433/budget-app-springboot
     username: postgres
     password: ${POSTGRES_PASSWORD:postgres}
+
+app:
+  cors:
+    allowed-origins: http://localhost:5173
