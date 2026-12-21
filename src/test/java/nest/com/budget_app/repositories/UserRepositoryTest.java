@@ -8,12 +8,18 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import nest.com.budget_app.configs.BaseTest;
 import nest.com.budget_app.entities.User;
 import nest.com.budget_app.utils.MoneyUtil;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 class UserRepositoryTest extends BaseTest {
 
   @Autowired private UserRepository userRepository;
+
+  @BeforeEach
+  void setup() {
+    userRepository.deleteAll();
+  }
 
   @Test
   void savesUserAndFindsItByEmail() {
