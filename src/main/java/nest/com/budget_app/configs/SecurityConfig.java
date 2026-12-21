@@ -3,6 +3,7 @@ package nest.com.budget_app.configs;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import nest.com.budget_app.security.JwtAuthenticationFilter;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpHeaders;
@@ -46,9 +47,10 @@ public class SecurityConfig {
   }
 
   @Bean
-  public CorsConfigurationSource corsConfigurationSource() {
+  public CorsConfigurationSource corsConfigurationSource(
+      @Value("${app.cors.allowed-origins}") String[] allowedOrigins) {
     CorsConfiguration config = new CorsConfiguration();
-    config.setAllowedOrigins(List.of("http://localhost:5173"));
+    config.setAllowedOrigins(List.of(allowedOrigins));
     config.setAllowedMethods(
         List.of(
             HttpMethod.GET.name(),

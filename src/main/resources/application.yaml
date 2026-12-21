@@ -31,6 +31,10 @@ spring:
       fail-on-unknown-properties: true
       accept-float-as-int: false
 
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS}
+
 logging:
   level:
     root: INFO

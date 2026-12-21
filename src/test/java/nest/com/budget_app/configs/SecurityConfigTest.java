@@ -80,8 +80,20 @@ class SecurityConfigTest {
         .containsExactly(HttpHeaders.AUTHORIZATION);
   }
 
+  @Test
+  void corsConfigurationSource_ShouldAcceptEveryConfiguredOrigin() {
+    var source =
+        (UrlBasedCorsConfigurationSource)
+            securityConfig.corsConfigurationSource(
+                new String[] {"https://a.example", "https://b.example"});
+
+    assertThat(source.getCorsConfigurations().get("/**").getAllowedOrigins())
+        .containsExactly("https://a.example", "https://b.example");
+  }
+
   private UrlBasedCorsConfigurationSource corsSource() {
-    CorsConfigurationSource source = securityConfig.corsConfigurationSource();
+    CorsConfigurationSource source =
+        securityConfig.corsConfigurationSource(new String[] {"http://localhost:5173"});
     return assertInstanceOf(UrlBasedCorsConfigurationSource.class, source);
   }
 

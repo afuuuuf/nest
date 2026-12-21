@@ -31,6 +31,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.junit.jupiter.web.SpringJUnitWebConfig;
 import org.springframework.test.web.servlet.MockMvc;
@@ -47,6 +48,7 @@ import org.springframework.web.servlet.config.annotation.EnableWebMvc;
  * user repository mocked. It uses a small web context, so there is no database and no container.
  */
 @SpringJUnitWebConfig(classes = {SecurityConfig.class, SecurityFilterChainTest.TestWebConfig.class})
+@TestPropertySource(properties = "app.cors.allowed-origins=http://localhost:5173")
 class SecurityFilterChainTest {
 
   private static final UUID USER_ID = UUID.randomUUID();
