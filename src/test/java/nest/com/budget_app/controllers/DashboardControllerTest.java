@@ -8,10 +8,14 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import java.time.Instant;
 import java.time.YearMonth;
 import java.util.List;
+import java.util.UUID;
 import nest.com.budget_app.dtos.DashboardDto;
 import nest.com.budget_app.dtos.SavingsSummary;
+import nest.com.budget_app.dtos.TransactionDto;
+import nest.com.budget_app.enums.TransactionFlow;
 import nest.com.budget_app.mappers.DashboardMapper;
 import nest.com.budget_app.services.DashboardService;
 import nest.com.budget_app.utils.DateUtil;
@@ -29,6 +33,9 @@ class DashboardControllerTest extends BaseControllerTest {
 
   private static final String DASHBOARD_ENDPOINT = "/dashboard";
   private static final String RECENT_TRANSACTION_FIELD = "recent_transaction";
+  private static final UUID TRANSACTION_ID =
+      UUID.fromString("11111111-1111-1111-1111-111111111111");
+  private static final Instant CREATED_AT = Instant.parse("2026-03-01T08:00:00Z");
 
   private static final String DASHBOARD_JSON =
       """
@@ -50,7 +57,18 @@ class DashboardControllerTest extends BaseControllerTest {
           "goal_count": 1,
           "combined_target": 200000,
           "added_this_month": 40000
-        }
+        },
+        "recent_transactions": [
+                  {
+                    "id": "11111111-1111-1111-1111-111111111111",
+                    "description": "Lunch at the mall",
+                    "amount": 1250,
+                    "category": "FOOD",
+                    "transaction_flow": "EXPENSE",
+                    "created_at": "2026-03-01T08:00:00Z",
+                    "updated_at": "2026-03-01T08:00:00Z"
+                  }
+                ]
       }
       """;
 
@@ -71,7 +89,7 @@ class DashboardControllerTest extends BaseControllerTest {
     MockHttpServletResponse response = performGet(DASHBOARD_ENDPOINT + "?year=2026&month=MARCH");
 
     assertStatus(HttpStatus.OK, response);
-    assertJson(DASHBOARD_JSON, response, RECENT_TRANSACTION_FIELD);
+    assertJson(DASHBOARD_JSON, response);
   }
 
   @Test
@@ -98,11 +116,11 @@ class DashboardControllerTest extends BaseControllerTest {
           "savings_transfers": 0,
           "budget_overview": [],
           "category_spending": [],
-          "savings": {"total_saved": 0, "goal_count": 0, "combined_target": 0, "added_this_month": 0}
+          "savings": {"total_saved": 0, "goal_count": 0, "combined_target": 0, "added_this_month": 0},
+          "recent_transactions": []
         }
         """,
-        response,
-        RECENT_TRANSACTION_FIELD);
+        response);
   }
 
   @ParameterizedTest
@@ -167,7 +185,19 @@ class DashboardControllerTest extends BaseControllerTest {
                 DashboardDto.CategorySpending.builder().category(FOOD).total(30_000).build(),
                 DashboardDto.CategorySpending.builder().category(RENT).total(100_000).build()))
         .savings(new SavingsSummary(45_000, 1, 200_000, 40_000))
-        .recentTransactions(List.of())
+        .recentTransactions(List.of(buildTransaction()))
         .build();
+  }
+
+  private TransactionDto buildTransaction() {
+    TransactionDto dto = new TransactionDto();
+    dto.setId(TRANSACTION_ID);
+    dto.setDescription("Lunch at the mall");
+    dto.setAmount(1_250);
+    dto.setCategory(FOOD);
+    dto.setTransactionFlow(TransactionFlow.EXPENSE);
+    dto.setCreatedAt(CREATED_AT);
+    dto.setUpdatedAt(CREATED_AT);
+    return dto;
   }
 }
