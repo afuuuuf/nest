@@ -44,9 +44,6 @@ public class SavingsServiceImpl implements SavingsService {
   public SavingsGoalsDto createSavingsGoals(SavingsGoalsDto dto) {
     SavingsGoal goal = savingsGoalsMapper.toEntity(dto);
     goal.setStatus(SavingGoalStatus.ACTIVE);
-    if (dto.getTargetAmount() > availableBalance(dto.getUser().getId())) {
-      throw new UnsupportedActionException("Insufficient available balance");
-    }
     SavingsGoal saved = savingsGoalRepository.save(goal);
     return withProgress(savingsGoalsMapper.toDto(saved), 0L);
   }
@@ -103,7 +100,7 @@ public class SavingsServiceImpl implements SavingsService {
   @Override
   public void deleteSavingsGoals(UUID goalId, UUID userId) {
     SavingsGoal goal = getSavingsGoalByIdAndUserId(goalId, userId);
-    goal.setDeletedAt(Instant.now()); // soft delete
+    goal.setDeletedAt(Instant.now());
     savingsGoalRepository.save(goal);
   }
 
@@ -111,6 +108,9 @@ public class SavingsServiceImpl implements SavingsService {
   public ContributionResult createContribution(UUID goalId, SavingsContributionDto dto) {
     User user = dto.getUser();
     SavingsGoal goal = getSavingsGoalByIdAndUserId(goalId, user.getId());
+    if (dto.getAmount() > availableBalance(dto.getUser().getId())) {
+      throw new UnsupportedActionException("Insufficient available balance");
+    }
     SavingsContribution contribution = new SavingsContribution();
     contribution.setGoal(goal);
     contribution.setUser(user);

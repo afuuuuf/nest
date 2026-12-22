@@ -55,39 +55,12 @@ class SavingsServiceTest extends BaseServiceTest {
   }
 
   @Test
-  void createGoal_aGoalCannotBeLargerThanTheAvailableBalance() {
-    User alice = saveFundedUser(ALICE_USER, 1_000_000);
-    SavingsGoalsDto savingsGoalsDto = buildSavingsGoalDto(alice, "Car", 1_000_001, null);
-
-    assertThatThrownBy(() -> savingsService.createSavingsGoals(savingsGoalsDto))
-        .isInstanceOf(UnsupportedActionException.class)
-        .hasMessage("Insufficient available balance");
-    assertEquals(0, savingsGoalRepository.count());
-  }
-
-  @Test
-  void createGoal_aGoalEqualToTheAvailableBalanceIsAllowed() {
-    User alice = saveFundedUser(ALICE_USER, 1_000_000);
-
-    SavingsGoalsDto goal = createGoal(alice, "Car", 1_000_000, null);
-
-    assertNotNull(goal.getId());
-  }
-
-  @Test
-  void createGoal_availableBalanceIsIncomeMinusExpensesMinusWhatIsAlreadySaved() {
+  void createGoal_aGoalLargerThanTheAvailableBalanceIsAllowed() {
     User alice = saveUser(ALICE_USER);
-    saveTransaction(alice, INCOME, SALARY, 1_000_000);
-    saveTransaction(alice, EXPENSE, FOOD, 300_000);
-    SavingsGoalsDto goal = createGoal(alice, "Already saving", 400_000, null);
-    contribute(goal.getId(), alice, 200_000);
-    SavingsGoalsDto failDto = buildSavingsGoalDto(alice, "Too much", 500_001, null);
-
-    assertThatThrownBy(() -> savingsService.createSavingsGoals(failDto))
-        .isInstanceOf(UnsupportedActionException.class)
-        .hasMessageContaining("Insufficient available balance");
-    SavingsGoalsDto success = createGoal(alice, "Just right", 500_000, null);
-    assertNotNull(success.getId());
+    SavingsGoalsDto goal = createGoal(alice, "Car", 1_000_000, null);
+    assertAll(
+        () -> assertNotNull(goal.getId()),
+        () -> assertEquals(SavingGoalStatus.ACTIVE, goal.getStatus()));
   }
 
   // ───────── reading a goal ─────────
@@ -140,6 +113,41 @@ class SavingsServiceTest extends BaseServiceTest {
         () -> assertThat(result.goal().getRemainingAmount()).isZero(),
         () -> assertEquals(100.0, result.goal().getPercentComplete()),
         () -> assertEquals(SavingGoalStatus.COMPLETED, getGoalStatus(goal.getId())));
+  }
+
+  @Test
+  void contribute_aContributionCannotBeLargerThanTheAvailableBalance() {
+    User alice = saveFundedUser(ALICE_USER, 1_000_000);
+    SavingsGoalsDto goal = createGoal(alice, "Car", 2_000_000, null);
+    UUID goalId = goal.getId();
+
+    assertThatThrownBy(() -> contribute(goalId, alice, 1_000_001))
+        .isInstanceOf(UnsupportedActionException.class)
+        .hasMessage("Insufficient available balance");
+    assertEquals(0, savingsContributionRepository.count());
+  }
+
+  @Test
+  void contribute_aContributionEqualToTheAvailableBalanceIsAllowed() {
+    User alice = saveFundedUser(ALICE_USER, 1_000_000);
+    SavingsGoalsDto goal = createGoal(alice, "Car", 2_000_000, null);
+
+    assertNotNull(contribute(goal.getId(), alice, 1_000_000).contribution().getId());
+  }
+
+  @Test
+  void contribute_availableBalanceIsIncomeMinusExpensesMinusWhatIsAlreadySaved() {
+    User alice = saveUser(ALICE_USER);
+    saveTransaction(alice, INCOME, SALARY, 1_000_000);
+    saveTransaction(alice, EXPENSE, FOOD, 300_000);
+    SavingsGoalsDto goal = createGoal(alice, "Car", 900_000, null);
+    UUID goalId = goal.getId();
+    contribute(goalId, alice, 200_000);
+
+    assertThatThrownBy(() -> contribute(goalId, alice, 500_001))
+        .isInstanceOf(UnsupportedActionException.class)
+        .hasMessage("Insufficient available balance");
+    assertNotNull(contribute(goal.getId(), alice, 500_000).contribution().getId());
   }
 
   @Test
