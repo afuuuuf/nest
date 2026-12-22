@@ -25,6 +25,7 @@
 		<spotless-apply.version>3.11.0</spotless-apply.version>
 		<lombok-mapstruct-binding.version>0.2.0</lombok-mapstruct-binding.version>
 		<test-container.version>2.0.5</test-container.version>
+		<jacoco-plugin.version>0.8.15</jacoco-plugin.version>
 		<test.scope>test</test.scope>
 	</properties>
 
@@ -52,12 +53,12 @@
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-test</artifactId>
-			<scope>test</scope>
+			<scope>${test.scope}</scope>
 		</dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-testcontainers</artifactId>
-            <scope>test</scope>
+            <scope>${test.scope}</scope>
         </dependency>
             <dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -155,7 +156,25 @@
 					</execution>
 				</executions>
 			</plugin>
-
+			<plugin>
+				<groupId>org.jacoco</groupId>
+				<artifactId>jacoco-maven-plugin</artifactId>
+				<version>${jacoco-plugin.version}</version>
+				<executions>
+					<execution>
+						<goals>
+							<goal>prepare-agent</goal>
+						</goals>
+					</execution>
+					<execution>
+						<id>report</id>
+						<phase>verify</phase>
+						<goals>
+							<goal>report</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
 		</plugins>
 	</build>
 </project>
