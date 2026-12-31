@@ -1,60 +1,42 @@
-name: Deploy to production
+name: Deploy
 
 on:
-  workflow_dispatch:
-    inputs:
-      image_tag:
-        description: "Image tag to deploy (leave blank = latest commit on main, e.g. sha-1a2b3c4)"
-        required: false
-        type: string
+  push:
+    tags: ["v*.*.*"]
 
 concurrency:
   group: deploy-production
   cancel-in-progress: false
 
-permissions:
-  contents: read
-  packages: read
-
 jobs:
-  deploy:
-    name: Deploy
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    environment: production
-    env:
-      INPUT_TAG: ${{ inputs.image_tag }}
-      IMAGE: ghcr.io/${{ github.repository }}
-    steps:
-      - name: Resolve image tag
-        id: tag
-        run: |
-          TAG="${INPUT_TAG:-sha-${GITHUB_SHA::7}}"
-          if ! [[ "$TAG" =~ ^[A-Za-z0-9_.-]+$ ]]; then
-            echo "Invalid image tag: $TAG" && exit 1
-          fi
-          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+  test:
+    uses: ./.github/workflows/ci.yml
 
-      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 #v4.8.0
+  backend:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Set image name (GHCR needs lowercase)
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_SHA}" >> "$GITHUB_ENV"
+
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Verify image exists
-        run: docker buildx imagetools inspect "$IMAGE:${{ steps.tag.outputs.tag }}"
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: .
+          push: true
+          tags: ${{ env.IMAGE }}
 
-      - name: Deploy
-        run: |
-          echo "Deploying $IMAGE:${{ steps.tag.outputs.tag }}"
-          # TODO: replace once have a host, e.g.
-          #   Cloud Run: google-github-actions/deploy-cloudrun
-          #   VPS:       ssh user@host "docker compose pull && docker compose up -d"
-
-      - name: Smoke test
-        run: |
-          for i in {1..10}; do
-            curl --fail --silent https://nest-0y6t.onrender.com/actuator/health && exit 0
-            sleep 6
-          done
-          echo "Health check failed" && exit 1
+      - name: Deploy to Render
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: curl --fail -sS -G "$HOOK" --data-urlencode "imgURL=$IMAGE"
