@@ -39,11 +39,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.util.ReflectionTestUtils;
 
-/**
- * The contribution endpoints currently take the same request body as a savings goal (name,
- * target_amount, ...), so the tests send that body. They cover the status codes and the response,
- * and not how the request is turned into a contribution.
- */
+/** */
 class SavingControllerTest extends BaseControllerTest {
 
   private static final String SAVINGS_ENDPOINT = "/savings";
@@ -63,7 +59,6 @@ class SavingControllerTest extends BaseControllerTest {
     SavingsGoalsMapper goalsMapper = Mappers.getMapper(SavingsGoalsMapper.class);
     SavingsContributionMapper contributionMapper =
         Mappers.getMapper(SavingsContributionMapper.class);
-    // the generated mapper normally gets this one injected by Spring
     ReflectionTestUtils.setField(contributionMapper, "savingsGoalsMapper", goalsMapper);
     mockMvc = buildMockMvc(new SavingController(savingsService, goalsMapper, contributionMapper));
   }
@@ -177,7 +172,7 @@ class SavingControllerTest extends BaseControllerTest {
   }
 
   @ParameterizedTest
-  @MethodSource("invalidGoalBodies")
+  @MethodSource("invalidGoalEditBodies")
   void updateSavingsGoals_ShouldReturn400ForEveryInvalidField(
       Map<String, Object> body, List<String> expectedFields) throws Exception {
     assertValidationFields(
@@ -345,7 +340,7 @@ class SavingControllerTest extends BaseControllerTest {
     MockHttpServletResponse response =
         performPost(
             SAVINGS_ENDPOINT_WITH_ID_DETAIL + ENTITY_ID + SAVINGS_CONTRIBUTION_ENDPOINT,
-            validGoalBody());
+            validContributionBody());
 
     assertStatus(HttpStatus.CREATED, response);
     assertJson(contributionResultJson(), response);
@@ -358,7 +353,7 @@ class SavingControllerTest extends BaseControllerTest {
 
     performPost(
         SAVINGS_ENDPOINT_WITH_ID_DETAIL + ENTITY_ID + SAVINGS_CONTRIBUTION_ENDPOINT,
-        validGoalBody());
+        validContributionBody());
 
     ArgumentCaptor<SavingsContributionDto> captor =
         ArgumentCaptor.forClass(SavingsContributionDto.class);
@@ -367,7 +362,7 @@ class SavingControllerTest extends BaseControllerTest {
   }
 
   @ParameterizedTest
-  @MethodSource("invalidGoalBodies")
+  @MethodSource("invalidContributionBodies")
   void createContribution_ShouldReturn400ForEveryInvalidField(
       Map<String, Object> body, List<String> expectedFields) throws Exception {
     assertValidationFields(
@@ -390,7 +385,7 @@ class SavingControllerTest extends BaseControllerTest {
         message,
         performPost(
             SAVINGS_ENDPOINT_WITH_ID_DETAIL + ENTITY_ID + SAVINGS_CONTRIBUTION_ENDPOINT,
-            validGoalBody()));
+            validContributionBody()));
   }
 
   // ───────── GET /savings/{id}/contributions ─────────
@@ -450,8 +445,7 @@ class SavingControllerTest extends BaseControllerTest {
             eq(ENTITY_ID), eq(CONTRIBUTION_ID), any(SavingsContributionDto.class)))
         .thenReturn(buildContributionResult());
 
-    MockHttpServletResponse response =
-        performPut(contributionUrl(), with(validGoalBody(), "status", "ACTIVE"));
+    MockHttpServletResponse response = performPut(contributionUrl(), validContributionBody());
 
     assertStatus(HttpStatus.OK, response);
     assertJson(contributionResultJson(), response);
@@ -463,7 +457,7 @@ class SavingControllerTest extends BaseControllerTest {
             eq(ENTITY_ID), eq(CONTRIBUTION_ID), any(SavingsContributionDto.class)))
         .thenReturn(buildContributionResult());
 
-    performPut(contributionUrl(), validGoalBody());
+    performPut(contributionUrl(), validContributionBody());
 
     ArgumentCaptor<SavingsContributionDto> captor =
         ArgumentCaptor.forClass(SavingsContributionDto.class);
@@ -472,7 +466,7 @@ class SavingControllerTest extends BaseControllerTest {
   }
 
   @ParameterizedTest
-  @MethodSource("invalidGoalBodies")
+  @MethodSource("invalidContributionBodies")
   void updateContribution_ShouldReturn400ForEveryInvalidField(
       Map<String, Object> body, List<String> expectedFields) throws Exception {
     assertValidationFields(performPut(contributionUrl(), body), expectedFields);
@@ -488,7 +482,7 @@ class SavingControllerTest extends BaseControllerTest {
             any(UUID.class), any(UUID.class), any(SavingsContributionDto.class)))
         .thenThrow(failure);
 
-    assertError(status, message, performPut(contributionUrl(), validGoalBody()));
+    assertError(status, message, performPut(contributionUrl(), validContributionBody()));
   }
 
   // ───────── DELETE /savings/{id}/contributions/{contributionId} ─────────
@@ -643,6 +637,18 @@ class SavingControllerTest extends BaseControllerTest {
         .formatted(contributionJson(), goalJson(ENTITY_ID));
   }
 
+  private static Map<String, Object> validContributionBody() {
+    return Map.of("amount", 2_500, "note", "Payday");
+  }
+
+  private static Stream<Arguments> invalidContributionBodies() {
+    return Stream.of(
+        Arguments.of(Map.of(), List.of("amount")),
+        Arguments.of(Map.of("amount", 0), List.of("amount")),
+        Arguments.of(Map.of("amount", -1), List.of("amount")),
+        Arguments.of(Map.of("amount", 1, "note", "n".repeat(256)), List.of("note")));
+  }
+
   private static Map<String, Object> validGoalBody() {
     return Map.of(
         "name", "Laptop",
@@ -650,6 +656,12 @@ class SavingControllerTest extends BaseControllerTest {
         "target_date", "2099-12-31",
         "icon", "laptop",
         "color", "#1A2B3C");
+  }
+
+  // a past date on edit is checked by the service, not by the request validation
+  private static Stream<Arguments> invalidGoalEditBodies() {
+    return invalidGoalBodies()
+        .filter(a -> !"2000-01-01".equals(((Map<?, ?>) a.get()[0]).get("target_date")));
   }
 
   private static Stream<Arguments> invalidGoalBodies() {
