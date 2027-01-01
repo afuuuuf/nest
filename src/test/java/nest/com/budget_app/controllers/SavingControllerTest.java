@@ -2,9 +2,7 @@ package nest.com.budget_app.controllers;
 
 import static nest.com.budget_app.enums.SavingGoalStatus.ACTIVE;
 import static nest.com.budget_app.enums.SavingGoalStatus.ON_HOLD;
-import static org.junit.jupiter.api.Assertions.assertAll;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
@@ -141,7 +139,7 @@ class SavingControllerTest extends BaseControllerTest {
 
   @Test
   void updateSavingsGoals_ShouldReturn200WithTheGoal() throws Exception {
-    when(savingsService.updateSavingsGoals(eq(ENTITY_ID), eq(USER_ID), any(SavingsGoalsDto.class)))
+    when(savingsService.updateSavingsGoals(eq(ENTITY_ID), any(SavingsGoalsDto.class)))
         .thenReturn(buildGoal());
 
     MockHttpServletResponse response =
@@ -153,14 +151,14 @@ class SavingControllerTest extends BaseControllerTest {
 
   @Test
   void updateSavingsGoals_ShouldPassTheChangesIncludingTheStatusToTheService() throws Exception {
-    when(savingsService.updateSavingsGoals(eq(ENTITY_ID), eq(USER_ID), any(SavingsGoalsDto.class)))
+    when(savingsService.updateSavingsGoals(eq(ENTITY_ID), any(SavingsGoalsDto.class)))
         .thenReturn(buildGoal());
 
     performPut(
         SAVINGS_ENDPOINT_WITH_ID_DETAIL + ENTITY_ID, with(validGoalBody(), "status", "ON_HOLD"));
 
     ArgumentCaptor<SavingsGoalsDto> captor = ArgumentCaptor.forClass(SavingsGoalsDto.class);
-    verify(savingsService).updateSavingsGoals(eq(ENTITY_ID), eq(USER_ID), captor.capture());
+    verify(savingsService).updateSavingsGoals(eq(ENTITY_ID), captor.capture());
     SavingsGoalsDto changes = captor.getValue();
     assertAll(
         () -> assertEquals("Laptop", changes.getName()),
@@ -168,7 +166,10 @@ class SavingControllerTest extends BaseControllerTest {
         () -> assertEquals(TARGET_DATE, changes.getTargetDate()),
         () -> assertEquals("laptop", changes.getIcon()),
         () -> assertEquals("#1A2B3C", changes.getColor()),
-        () -> assertEquals(ON_HOLD, changes.getStatus()));
+        () -> assertEquals(ON_HOLD, changes.getStatus()),
+        () -> assertEquals(USER_ID, changes.getUser().getId()),
+        () -> assertNull(changes.getId()),
+        () -> assertNull(changes.getCreatedAt()));
   }
 
   @ParameterizedTest
@@ -195,8 +196,7 @@ class SavingControllerTest extends BaseControllerTest {
   @MethodSource("serviceFailures")
   void updateSavingsGoals_ShouldTranslateServiceFailures(
       RuntimeException failure, HttpStatus status, String message) throws Exception {
-    when(savingsService.updateSavingsGoals(
-            any(UUID.class), eq(USER_ID), any(SavingsGoalsDto.class)))
+    when(savingsService.updateSavingsGoals(any(UUID.class), any(SavingsGoalsDto.class)))
         .thenThrow(failure);
 
     assertError(

@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import nest.com.budget_app.constants.DateConstants;
 import nest.com.budget_app.dtos.*;
 import nest.com.budget_app.entities.SavingsContribution;
@@ -29,6 +30,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class SavingsServiceImpl implements SavingsService {
 
   private static final String GOAL_NOT_FOUND = "Saving Goals Not Found";
@@ -45,15 +47,17 @@ public class SavingsServiceImpl implements SavingsService {
     SavingsGoal goal = savingsGoalsMapper.toEntity(dto);
     goal.setStatus(SavingGoalStatus.ACTIVE);
     SavingsGoal saved = savingsGoalRepository.save(goal);
+    log.info("Created savings goal. goalId={}, userId={}", saved.getId(), dto.getUser().getId());
     return withProgress(savingsGoalsMapper.toDto(saved), 0L);
   }
 
   @Override
-  public SavingsGoalsDto updateSavingsGoals(UUID goalId, UUID userId, SavingsGoalsDto changes) {
+  public SavingsGoalsDto updateSavingsGoals(UUID goalId, SavingsGoalsDto changes) {
+    UUID userId = changes.getUser().getId();
     SavingsGoal goal = getSavingsGoalByIdAndUserId(goalId, userId);
     long savedAmount = savingsContributionRepository.sumAmountByGoalId(goalId);
     if (changes.getTargetAmount() < savedAmount) {
-      throw new UnsupportedActionException("Target canot be lower than the amount already saved");
+      throw new UnsupportedActionException("Target cannot be lower than the amount already saved");
     }
     LocalDate newDate = changes.getTargetDate();
     if (newDate != null
@@ -66,7 +70,13 @@ public class SavingsServiceImpl implements SavingsService {
       goal.setStatus(changes.getStatus());
     }
     SavingsGoal saved = savingsGoalRepository.save(goal);
-    return refreshGoalProgress(saved);
+    SavingsGoalsDto result = refreshGoalProgress(saved);
+    log.info(
+        "Updated savings goal. goalId={}, userId={}, status={}",
+        goalId,
+        userId,
+        result.getStatus());
+    return result;
   }
 
   @Override
@@ -111,6 +121,7 @@ public class SavingsServiceImpl implements SavingsService {
     SavingsGoal goal = getSavingsGoalByIdAndUserId(goalId, userId);
     goal.setDeletedAt(Instant.now());
     savingsGoalRepository.save(goal);
+    log.info("Deleted savings goal. goalId={}, userId={}", goalId, userId);
   }
 
   @Override
@@ -128,7 +139,11 @@ public class SavingsServiceImpl implements SavingsService {
     contribution.setContributedAt(DateUtil.getTodayDate());
     contribution.setContributedBy(user.getEmail());
     SavingsContribution saved = savingsContributionRepository.save(contribution);
-
+    log.info(
+        "Created contribution. contributionId={}, goalId={}, userId={}",
+        saved.getId(),
+        goalId,
+        user.getId());
     return new ContributionResult(
         savingsContributionMapper.toDto(saved), refreshGoalProgress(goal));
   }
@@ -142,7 +157,11 @@ public class SavingsServiceImpl implements SavingsService {
 
     savingsContributionMapper.updateEntity(dto, contribution);
     SavingsContribution saved = savingsContributionRepository.save(contribution);
-
+    log.info(
+        "Updated contribution. contributionId={}, goalId={}, userId={}",
+        contributionId,
+        goalId,
+        userId);
     return new ContributionResult(
         savingsContributionMapper.toDto(saved), refreshGoalProgress(goal));
   }
@@ -151,8 +170,12 @@ public class SavingsServiceImpl implements SavingsService {
   public SavingsGoalsDto deleteContribution(UUID goalId, UUID contributionId, UUID userId) {
     SavingsGoal goal = getSavingsGoalByIdAndUserId(goalId, userId);
     SavingsContribution contribution = getSavingsContributionByIdAndGoalId(contributionId, goalId);
-
     savingsContributionRepository.delete(contribution);
+    log.info(
+        "Deleted contribution. contributionId={}, goalId={}, userId={}",
+        contributionId,
+        goalId,
+        userId);
     return refreshGoalProgress(goal);
   }
 
@@ -199,6 +222,8 @@ public class SavingsServiceImpl implements SavingsService {
     long current = savingsContributionRepository.sumAmountByGoalId(goal.getId());
     SavingGoalStatus next = goal.getStatus().getStatus(current, goal.getTargetAmount());
     if (next != goal.getStatus()) {
+      log.info(
+          "Goal status changed. goalId={}, from={}, to={}", goal.getId(), goal.getStatus(), next);
       goal.setStatus(next);
       savingsGoalRepository.save(goal);
     }
