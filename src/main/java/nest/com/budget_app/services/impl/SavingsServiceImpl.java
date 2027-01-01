@@ -55,7 +55,16 @@ public class SavingsServiceImpl implements SavingsService {
     if (changes.getTargetAmount() < savedAmount) {
       throw new UnsupportedActionException("Target canot be lower than the amount already saved");
     }
+    LocalDate newDate = changes.getTargetDate();
+    if (newDate != null
+        && !newDate.equals(goal.getTargetDate())
+        && !DateUtil.isAfterDate(newDate, DateUtil.getTodayDate())) {
+      throw new UnsupportedActionException("Target date must be in the future");
+    }
     savingsGoalsMapper.updateEntity(changes, goal);
+    if (changes.getStatus() != null) {
+      goal.setStatus(changes.getStatus());
+    }
     SavingsGoal saved = savingsGoalRepository.save(goal);
     return refreshGoalProgress(saved);
   }

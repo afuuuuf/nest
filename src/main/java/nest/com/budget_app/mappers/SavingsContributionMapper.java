@@ -1,8 +1,7 @@
 package nest.com.budget_app.mappers;
 
 import java.util.List;
-import nest.com.budget_app.controllers.dtos.requests.SavingsGoalEditRequest;
-import nest.com.budget_app.controllers.dtos.requests.SavingsGoalUpsertRequest;
+import nest.com.budget_app.controllers.dtos.requests.SavingsContributionRequest;
 import nest.com.budget_app.controllers.dtos.responses.SavingsContributionListResponse;
 import nest.com.budget_app.controllers.dtos.responses.SavingsContributionResponse;
 import nest.com.budget_app.controllers.dtos.responses.SavingsContributionResultResponse;
@@ -28,11 +27,10 @@ public interface SavingsContributionMapper {
 
   List<SavingsContributionDto> toDtos(List<SavingsContribution> entities);
 
-  @Mapping(source = "user", target = "user")
-  SavingsContributionDto toDto(SavingsGoalUpsertRequest request, User user);
-
-  @Mapping(source = "user", target = "user")
-  SavingsContributionDto toDto(SavingsGoalEditRequest request, User user);
+  @Mapping(target = "id", ignore = true)
+  @Mapping(target = "createdAt", ignore = true)
+  @Mapping(target = "user", source = "user")
+  SavingsContributionDto toDto(SavingsContributionRequest request, User user);
 
   @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
   @Mapping(target = "id", ignore = true)

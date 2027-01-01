@@ -8,6 +8,7 @@ import java.time.YearMonth;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import nest.com.budget_app.controllers.dtos.requests.SavingsContributionRequest;
 import nest.com.budget_app.controllers.dtos.requests.SavingsGoalEditRequest;
 import nest.com.budget_app.controllers.dtos.requests.SavingsGoalUpsertRequest;
 import nest.com.budget_app.controllers.dtos.responses.SavingsContributionListResponse;
@@ -91,7 +92,7 @@ public class SavingController {
   public SavingsContributionResultResponse createContribution(
       @AuthenticationPrincipal User user,
       @PathVariable UUID id,
-      @Valid @RequestBody SavingsGoalUpsertRequest request) {
+      @Valid @RequestBody SavingsContributionRequest request) {
     return Optional.of(request)
         .map(r -> savingsContributionMapper.toDto(r, user))
         .map(dto -> savingsService.createContribution(id, dto))
@@ -114,7 +115,7 @@ public class SavingController {
       @AuthenticationPrincipal User user,
       @PathVariable UUID id,
       @PathVariable UUID contributionId,
-      @Valid @RequestBody SavingsGoalEditRequest request) {
+      @Valid @RequestBody SavingsContributionRequest request) {
     return Optional.of(request)
         .map(r -> savingsContributionMapper.toDto(r, user))
         .map(dto -> savingsService.updateContribution(id, contributionId, dto))
