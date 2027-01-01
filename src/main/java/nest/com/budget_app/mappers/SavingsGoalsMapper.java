@@ -1,8 +1,8 @@
 package nest.com.budget_app.mappers;
 
 import java.util.List;
+import nest.com.budget_app.controllers.dtos.requests.SavingsGoalCreateRequest;
 import nest.com.budget_app.controllers.dtos.requests.SavingsGoalEditRequest;
-import nest.com.budget_app.controllers.dtos.requests.SavingsGoalUpsertRequest;
 import nest.com.budget_app.controllers.dtos.responses.SavingsGoalListResponse;
 import nest.com.budget_app.controllers.dtos.responses.SavingsGoalResponse;
 import nest.com.budget_app.dtos.SavingsGoalsDto;
@@ -14,6 +14,8 @@ import org.mapstruct.*;
 public interface SavingsGoalsMapper {
 
   @Mapping(target = "id", ignore = true)
+  @Mapping(target = "createdAt", ignore = true)
+  @Mapping(target = "updatedAt", ignore = true)
   @Mapping(target = "currentAmount", ignore = true)
   @Mapping(target = "remainingAmount", ignore = true)
   @Mapping(target = "percentComplete", ignore = true)
@@ -22,7 +24,7 @@ public interface SavingsGoalsMapper {
   @Mapping(target = "status", ignore = true)
   @Mapping(target = "addedThisMonth", ignore = true)
   @Mapping(target = "user", source = "user")
-  SavingsGoalsDto toDto(SavingsGoalUpsertRequest savingsGoalUpsertRequest, User user);
+  SavingsGoalsDto toDto(SavingsGoalCreateRequest savingsGoalCreateRequest, User user);
 
   SavingsGoal toEntity(SavingsGoalsDto savingsGoalsDto);
 
@@ -30,7 +32,11 @@ public interface SavingsGoalsMapper {
 
   SavingsGoalResponse toResp(SavingsGoalsDto savingsGoalsDto);
 
-  SavingsGoalsDto toDto(SavingsGoalEditRequest request);
+  @Mapping(target = "id", ignore = true)
+  @Mapping(target = "createdAt", ignore = true)
+  @Mapping(target = "updatedAt", ignore = true)
+  @Mapping(target = "user", source = "user")
+  SavingsGoalsDto toDto(SavingsGoalEditRequest request, User user);
 
   @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
   @Mapping(target = "id", ignore = true)

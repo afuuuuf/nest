@@ -12,7 +12,7 @@ public interface SavingsService {
 
   SavingsGoalsDto createSavingsGoals(SavingsGoalsDto dto);
 
-  SavingsGoalsDto updateSavingsGoals(UUID goalId, UUID userId, SavingsGoalsDto changes);
+  SavingsGoalsDto updateSavingsGoals(UUID goalId, SavingsGoalsDto changes);
 
   SavingsGoalsDto getSavingsGoals(UUID goalId, UUID userId);
 

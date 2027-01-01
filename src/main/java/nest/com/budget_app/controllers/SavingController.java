@@ -9,8 +9,8 @@ import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import nest.com.budget_app.controllers.dtos.requests.SavingsContributionRequest;
+import nest.com.budget_app.controllers.dtos.requests.SavingsGoalCreateRequest;
 import nest.com.budget_app.controllers.dtos.requests.SavingsGoalEditRequest;
-import nest.com.budget_app.controllers.dtos.requests.SavingsGoalUpsertRequest;
 import nest.com.budget_app.controllers.dtos.responses.SavingsContributionListResponse;
 import nest.com.budget_app.controllers.dtos.responses.SavingsContributionResultResponse;
 import nest.com.budget_app.controllers.dtos.responses.SavingsGoalListResponse;
@@ -39,7 +39,7 @@ public class SavingController {
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
   public SavingsGoalResponse createSavingsGoals(
-      @AuthenticationPrincipal User user, @Valid @RequestBody SavingsGoalUpsertRequest request) {
+      @AuthenticationPrincipal User user, @Valid @RequestBody SavingsGoalCreateRequest request) {
     return Optional.of(request)
         .map(r -> savingsGoalsMapper.toDto(r, user))
         .map(savingsService::createSavingsGoals)
@@ -53,8 +53,8 @@ public class SavingController {
       @PathVariable UUID id,
       @Valid @RequestBody SavingsGoalEditRequest request) {
     return Optional.of(request)
-        .map(savingsGoalsMapper::toDto)
-        .map(changes -> savingsService.updateSavingsGoals(id, user.getId(), changes))
+        .map(r -> savingsGoalsMapper.toDto(r, user))
+        .map(changes -> savingsService.updateSavingsGoals(id, changes))
         .map(savingsGoalsMapper::toResp)
         .orElseThrow();
   }

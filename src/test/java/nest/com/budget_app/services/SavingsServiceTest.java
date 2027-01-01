@@ -324,14 +324,14 @@ class SavingsServiceTest extends BaseServiceTest {
     SavingsGoalsDto goal = createGoal(alice, "Laptop", 10_000, null);
     LocalDate deadline = DateUtil.getTodayDate().plusMonths(6);
     SavingsGoalsDto changes = new SavingsGoalsDto();
+    changes.setUser(alice);
     changes.setName("Gaming laptop");
     changes.setTargetAmount(20_000);
     changes.setTargetDate(deadline);
     changes.setIcon("laptop");
     changes.setColor("#1A2B3C");
 
-    SavingsGoalsDto updated =
-        savingsService.updateSavingsGoals(goal.getId(), alice.getId(), changes);
+    SavingsGoalsDto updated = savingsService.updateSavingsGoals(goal.getId(), changes);
 
     assertAll(
         () -> assertEquals("Gaming laptop", updated.getName()),
@@ -349,10 +349,11 @@ class SavingsServiceTest extends BaseServiceTest {
     UUID goalId = createGoal(alice, "Laptop", 10_000, null).getId();
     contribute(goalId, alice, 6_000);
     SavingsGoalsDto changes = new SavingsGoalsDto();
+    changes.setUser(alice);
     changes.setName("Laptop");
     changes.setTargetAmount(5_999);
 
-    assertThatThrownBy(() -> savingsService.updateSavingsGoals(goalId, userId, changes))
+    assertThatThrownBy(() -> savingsService.updateSavingsGoals(goalId, changes))
         .isInstanceOf(UnsupportedActionException.class)
         .hasMessageContaining("lower than the amount already saved");
   }
@@ -363,11 +364,11 @@ class SavingsServiceTest extends BaseServiceTest {
     SavingsGoalsDto goal = createGoal(alice, "Laptop", 10_000, null);
     contribute(goal.getId(), alice, 6_000);
     SavingsGoalsDto changes = new SavingsGoalsDto();
+    changes.setUser(alice);
     changes.setName("Laptop");
     changes.setTargetAmount(6_000);
 
-    SavingsGoalsDto updated =
-        savingsService.updateSavingsGoals(goal.getId(), alice.getId(), changes);
+    SavingsGoalsDto updated = savingsService.updateSavingsGoals(goal.getId(), changes);
 
     assertAll(
         () -> assertEquals(SavingGoalStatus.COMPLETED, updated.getStatus()),
@@ -380,16 +381,45 @@ class SavingsServiceTest extends BaseServiceTest {
     SavingsGoalsDto goal = createGoal(alice, "Laptop", 10_000, null);
     contribute(goal.getId(), alice, 10_000);
     SavingsGoalsDto changes = new SavingsGoalsDto();
+    changes.setUser(alice);
     changes.setName("Laptop");
     changes.setTargetAmount(15_000);
 
-    SavingsGoalsDto updated =
-        savingsService.updateSavingsGoals(goal.getId(), alice.getId(), changes);
+    SavingsGoalsDto updated = savingsService.updateSavingsGoals(goal.getId(), changes);
 
     assertAll(
         () -> assertEquals(SavingGoalStatus.ACTIVE, updated.getStatus()),
         () -> assertEquals(5_000, updated.getRemainingAmount()),
         () -> assertEquals(SavingGoalStatus.ACTIVE, getGoalStatus(goal.getId())));
+  }
+
+  @Test
+  void updateGoal_savesTheRequestedStatus() {
+    User alice = saveUser(ALICE_USER);
+    UUID goalId = createGoal(alice, "Laptop", 10_000, null).getId();
+    SavingsGoalsDto changes = buildSavingsGoalDto(alice, "Laptop", 10_000, null);
+    changes.setStatus(SavingGoalStatus.ON_HOLD);
+
+    savingsService.updateSavingsGoals(goalId, changes);
+
+    assertEquals(SavingGoalStatus.ON_HOLD, getGoalStatus(goalId));
+  }
+
+  @Test
+  void updateGoal_rejectsANewPastDateButKeepsAnUnchangedOne() {
+    User alice = saveUser(ALICE_USER);
+    UUID goalId = createGoal(alice, "Laptop", 10_000, null).getId();
+    LocalDate past = DateUtil.getTodayDate().minusDays(1);
+    SavingsGoalsDto changes = buildSavingsGoalDto(alice, "Laptop", 10_000, past);
+
+    assertThatThrownBy(() -> savingsService.updateSavingsGoals(goalId, changes))
+        .isInstanceOf(UnsupportedActionException.class);
+
+    SavingsGoal stored = savingsGoalRepository.findById(goalId).orElseThrow();
+    stored.setTargetDate(past);
+    savingsGoalRepository.save(stored);
+
+    assertEquals(past, savingsService.updateSavingsGoals(goalId, changes).getTargetDate());
   }
 
   // ───────── deleting goals ─────────
@@ -415,12 +445,12 @@ class SavingsServiceTest extends BaseServiceTest {
   @Test
   void accessControl_aUserCannotTouchSomeoneElsesGoal() {
     User alice = saveUser(ALICE_USER);
+    SavingsGoalsDto alicesChanges = buildSavingsGoalDto(alice, "Mine", 1, null);
     User bob = saveFundedUser(BOB_USER, 1_000_000);
     UUID bobsGoalId = createGoal(bob, "Not yours", 10_000, null).getId();
 
     assertGoalNotFound(() -> savingsService.getSavingsGoals(bobsGoalId, alice.getId()));
-    assertGoalNotFound(
-        () -> savingsService.updateSavingsGoals(bobsGoalId, alice.getId(), new SavingsGoalsDto()));
+    assertGoalNotFound(() -> savingsService.updateSavingsGoals(bobsGoalId, alicesChanges));
     assertGoalNotFound(() -> savingsService.deleteSavingsGoals(bobsGoalId, alice.getId()));
     assertGoalNotFound(() -> contribute(bobsGoalId, alice, 100));
     assertGoalNotFound(() -> listContributions(bobsGoalId, alice));

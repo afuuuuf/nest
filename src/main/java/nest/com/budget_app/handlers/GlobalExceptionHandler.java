@@ -2,6 +2,7 @@ package nest.com.budget_app.handlers;
 
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.UnexpectedTypeException;
+import lombok.extern.slf4j.Slf4j;
 import nest.com.budget_app.dtos.FieldErrorItem;
 import nest.com.budget_app.dtos.ValidationApiError;
 import nest.com.budget_app.exceptions.*;
@@ -20,6 +21,7 @@ import tools.jackson.databind.exc.InvalidFormatException;
 import tools.jackson.databind.exc.UnrecognizedPropertyException;
 
 @RestControllerAdvice
+@Slf4j
 public class GlobalExceptionHandler {
 
   @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -41,6 +43,7 @@ public class GlobalExceptionHandler {
   @ExceptionHandler(HttpMessageNotReadableException.class)
   public ResponseEntity<ApiError> handleUnreadableBody(HttpMessageNotReadableException ex) {
     Throwable cause = ex.getMostSpecificCause();
+    log.warn("Unreadable request body: {}", cause.getMessage());
     String message = "Malformed or invalid request body.";
     if (cause instanceof UnrecognizedPropertyException upe) {
       message = String.format("Unrecognized field '%s'", upe.getPropertyName());

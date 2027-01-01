@@ -19,7 +19,6 @@ public class SavingsGoalUpsertRequest {
 
   @NotNull @Positive private Long targetAmount;
 
-  @Future(message = "Target date must be in the future")
   private LocalDate targetDate;
 
   @Size(max = 50)
